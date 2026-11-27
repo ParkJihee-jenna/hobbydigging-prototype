@@ -255,9 +255,24 @@ textarea.field{min-height:96px;resize:none}
 .srow{display:flex;gap:12px;align-items:center;padding:12px 20px;width:100%;text-align:left}.sth{width:64px;height:64px;border-radius:12px;background:var(--subtle);display:grid;place-items:center;flex:none}.sth img{width:48px;height:48px;object-fit:contain}
 .mcard{position:absolute;left:20px;right:20px;bottom:104px;background:#fff;border-radius:20px;box-shadow:var(--s2);padding:16px;display:flex;flex-direction:column;gap:14px;z-index:6;animation:fadeIn .18s ease-out}
 @media(max-width:480px){.mcard{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
-.locate{position:absolute;right:20px;bottom:304px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--s2);display:grid;place-items:center;color:var(--sky-600);z-index:6;transition:transform .12s}
-@media(max-width:480px){.locate{bottom:calc(288px + env(safe-area-inset-bottom,0px))}}
+.locate{position:absolute;right:20px;bottom:344px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--s2);display:grid;place-items:center;color:var(--sky-600);z-index:6;transition:transform .12s}
+
 .locate:active{transform:scale(.92)}
+/* 2차 개선: 지도 아래 끌어올리는 시트(누른 모임 먼저 → 끌어 올리면 목록) */
+.msheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(10,23,48,.10);z-index:6;display:flex;flex-direction:column;transition:top .32s var(--ease);top:calc(100% - 330px)}
+.msheet.open{top:150px}
+.msheet .mgrab{flex:none;padding:10px 20px 6px;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.msheet .mgrab i{width:36px;height:4px;border-radius:2px;background:var(--g300)}
+.msheet .mlist{flex:1;min-height:0;overflow-y:auto;padding:0 0 120px;scrollbar-width:none}
+.msheet .mfirst{padding:0 20px 12px;display:flex;flex-direction:column;gap:12px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:0 20px 10px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats .chip{height:30px;font-size:13px}
+.rank{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--tx-brand)}
+.notice{border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:19px}
+.notice.pub{background:var(--brand-soft);color:var(--tx-brand)}.notice.prv{background:var(--subtle);color:var(--tx2)}
+.cfrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:22px}.cfrow:first-of-type{border-top:0}
+.cfrow span:first-child{color:var(--tx3);flex:none}.cfrow span:last-child{text-align:right;font-weight:500}
+.rules{margin:0;padding:12px 14px 12px 30px;background:var(--subtle);border-radius:12px;font-size:13px;line-height:20px;color:var(--tx2)}
 .hero{height:300px;position:relative;background:var(--subtle);display:grid;place-items:center;flex:none}
 .hero>img.full{width:100%;height:100%;object-fit:cover}
 .counter{position:absolute;right:21px;bottom:16px;height:24px;padding:0 10px;border-radius:999px;background:rgba(25,31,40,.75);color:#fff;font-size:12px;line-height:24px;font-weight:500}
@@ -359,14 +374,14 @@ const CAT={film:{bg:'#EEEAFB',fg:'#5B49A8'},run:{bg:'#E4EEFC',fg:'#2460B5'},knit
 const TRADE={'판매':{bg:'#DEEFF0',fg:'#175965'},'대여':{bg:'#E4EEFC',fg:'#2460B5'},'나눔':{bg:'#FBF1D8',fg:'#8A5A0B'}};
 const fresh=()=>({
   hobbies:[
-    {id:'film',name:'필름사진',lv:8,count:23,icon:'camera'},
-    {id:'run',name:'러닝',lv:4,count:12,icon:'footprints'},
-    {id:'knit',name:'뜨개',lv:4,count:8,icon:'spool'},
-    {id:'draw',name:'드로잉',lv:2,count:5,icon:'palette'},
-    {id:'bake',name:'베이킹',lv:1,count:2,icon:'cookie'}],
+    {id:'film',name:'필름사진',grp:'사진',pct:8,count:23,icon:'camera'},
+    {id:'run',name:'러닝',grp:'스포츠',pct:15,count:12,icon:'footprints'},
+    {id:'knit',name:'뜨개',grp:'공예',pct:12,count:8,icon:'spool'},
+    {id:'draw',name:'드로잉',grp:'미술',pct:30,count:5,icon:'palette'},
+    {id:'bake',name:'베이킹',grp:'요리',pct:45,count:2,icon:'cookie'}],
   posts:[
-    {id:'p1',who:'디깅이',me:true,where:'한동대 근처 · 2시간 전',cat:'knit',catName:'뜨개',img:'yarn',n:3,title:'처음 완성한 나의 목도리',body:'서툴지만 한 코씩, 나만의 속도로.',tags:'#뜨개  #목도리  #첫완성',strip:{t:'1시간 40분',lv:'Lv.4',total:'누적 32시간',next:'Lv.5까지 28%',p:72},likes:128,cm:24,following:false},
-    {id:'p2',who:'취미부자',where:'을지로 · 5시간 전',cat:'film',catName:'필름사진',img:'camera',n:5,title:'을지로 골목 한 롤',body:'오래된 철공소와 오후 골목길의 질감이 좋았던 날.',tags:'#필름사진  #을지로  #한롤',strip:{t:'2시간 15분',lv:'Lv.7',total:'누적 58시간',next:'Lv.8까지 60%',p:40},likes:86,cm:12,following:true},
+    {id:'p1',who:'디깅이',me:true,where:'한동대 근처 · 2시간 전',cat:'knit',catName:'뜨개',img:'yarn',n:3,title:'처음 완성한 나의 목도리',body:'서툴지만 한 코씩, 나만의 속도로.',tags:'#뜨개  #목도리  #첫완성',strip:{t:'1시간 40분',rank:'공예 상위 12%',month:'이번 달 뜨개 기록 9번'},likes:128,cm:24,following:false},
+    {id:'p2',who:'취미부자',where:'을지로 · 5시간 전',cat:'film',catName:'필름사진',img:'camera',n:5,title:'을지로 골목 한 롤',body:'오래된 철공소와 오후 골목길의 질감이 좋았던 날.',tags:'#필름사진  #을지로  #한롤',strip:{t:'2시간 15분',rank:'사진 상위 5%',month:'이번 달 필름사진 기록 21번'},likes:86,cm:12,following:true},
     {id:'p3',who:'새싹디거',where:'포항 · 어제',cat:'draw',catName:'드로잉',img:'pastel',n:2,title:'그림으로 친해지는 드로잉 살롱',body:'처음 만난 사람들이랑 2시간 동안 그렸어요.',tags:'#드로잉  #오일파스텔  #원데이클래스',link:{to:'detail',meet:'art',img:'pastel',a:'[포항] 원데이 드로잉 클래스',b:'포항 · 남구 · 참여한 클래스'},likes:42,cm:3,following:true}],
   liked:{},marked:{},homeTab:'추천',homeChip:'전체',banner:true,
   chatTab:'내 채팅',
@@ -378,11 +393,11 @@ const fresh=()=>({
   sort:'기본 순',
   hobby:'run',quick:[5,10,30,'자유'],setup:10,timer:null,draft:null,saved:null,
   meets:{
-    run:{kind:'커뮤니티',cat:'스포츠',icon:'i_run',cn:'run',catName:'러닝',title:'출근 전 러닝해요',tags:'#러닝  #양덕  #직장인',date:'26.11.23 (월) 06:30',place:'양덕 다이소 앞 · 내 위치에서 350m',cap:10,got:8,dateFull:'2026.11.23 (월) 06:30',dateSub:'약 1시간 · 매주 월요일 진행',pm:'양덕 다이소 앞',ps:'내 위치에서 350m',fee:[0,0,0],hero:'runbeach',extra:'초보 환영',host:'러닝메이트',hostLv:'Lv.4',hostMsg:'천천히 같이 뛰어요.',intro:['처음이어도 괜찮아요','5km를 편한 속도로 함께 달리고, 끝나면 각자 출근해요.'],give:'없음',bring:'러닝화, 물',reviews:[['5.0','아침이 달라졌어요'],['4.5','속도를 맞춰 줘서 좋았어요']]},
-    art:{kind:'클래스',sessions:['11.07 (토) 14:00','11.14 (토) 14:00','11.21 (토) 14:00'],curri:[['오일파스텔과 친해지기','재료 고르는 법, 문지르기·긁기 기법'],['풍경 한 장 완성','노을 하늘과 바다를 순서대로 쌓아요'],['내 그림 마무리','액자에 넣을 수 있게 정리해요']],cat:'미술',icon:'i_art',cn:'draw',catName:'드로잉',title:'주말 드로잉 클래스',full:'[주말 드로잉 클래스]\n서교동 카페에서 그리는 오일파스텔',tags:'#드로잉  #오일파스텔  #초보',date:'26.11.07 (토) 14:00',place:'서울 마포구 서교동',cap:12,got:11,dateFull:'2026.11.07 (토) 14:00',dateSub:'약 2시간 · 매주 토요일 진행',pm:'서울 마포구 서교동',ps:'홍대입구역 9번 출구 도보 5분',fee:[0,3000,20000],feeNote:'보증금은 참석이 확인되면 전액 돌려드려요.',hero:'paints',extra:'초보 환영',host:'김작가',hostLv:'Lv.5',hostMsg:'일상에 따뜻한 색을 채워 드려요.',intro:['그림을 못 그려도 괜찮아요','전문가용 오일파스텔과 드로잉 전용지를 무료로 빌려드려요. 처음이어도 색을 부드럽게 섞는 법부터 1:1로 알려드려요.'],give:'오일파스텔 48색, 드로잉 전용지, 앞치마',bring:'편한 마음가짐',reviews:[['4.5','너무 친절하고 즐거웠어요'],['5.0','처음인데도 재미있게 배웠어요']]},
-    sport:{kind:'커뮤니티',cat:'스포츠',icon:'i_sport',cn:'etc',catName:'농구',title:'토요일 아침 농구',tags:'#농구  #양덕  #3대3',date:'26.11.14 (토) 09:00',place:'양덕 근린공원 코트 · 내 위치에서 600m',cap:6,got:4,dateFull:'2026.11.14 (토) 09:00',dateSub:'약 2시간 · 격주 토요일 진행',pm:'양덕 근린공원 코트',ps:'내 위치에서 600m',fee:[3000,0,0],hero:'',extra:'경험자 환영',host:'양덕 커리',hostLv:'Lv.3',hostMsg:'가볍게 몸 풀고 3대3 해요.',intro:['공 없어도 괜찮아요','공은 제가 가져가요. 실력보다 즐겁게 뛰는 게 먼저예요.'],give:'농구공',bring:'운동화, 물',reviews:[['4.5','분위기가 좋아요']]},
-    music:{kind:'커뮤니티',cat:'음악·합주',icon:'i_music',cn:'etc',catName:'합주',title:'처음 합주 같이 해요',tags:'#합주  #베이스  #초보',date:'26.11.19 (목) 19:30',place:'양덕 합주실 · 내 위치에서 1.2km',cap:5,got:2,dateFull:'2026.11.19 (목) 19:30',dateSub:'약 2시간 · 매주 목요일 진행',pm:'양덕 합주실',ps:'내 위치에서 1.2km',fee:[10000,0,0],hero:'',extra:'초보 환영',host:'베이스초보',hostLv:'Lv.2',hostMsg:'악기가 없어도 와 보세요.',intro:['악기를 막 시작했어도 괜찮아요','쉬운 곡 하나를 정해서 끝까지 맞춰 봐요. 합주실 대관비는 회비로 내요.'],give:'앰프, 드럼',bring:'본인 악기(없으면 미리 말해 주세요)',reviews:[['5.0','처음 합주가 재밌었어요']]},
-    cook:{kind:'클래스',sessions:['11.21 (토) 15:00','11.28 (토) 15:00'],curri:[['반죽 기초','버터·설탕 비율과 반죽 온도'],['모양 내기','초코칩·말차 두 가지 쿠키'],['굽고 포장하기','구운 쿠키를 상자에 담아 가요']],cat:'요리',icon:'i_cook',cn:'bake',catName:'베이킹',title:'원데이 쿠키 클래스',tags:'#베이킹  #쿠키  #원데이',date:'26.11.21 (토) 15:00',place:'양덕 공방 · 내 위치에서 800m',cap:8,got:7,dateFull:'2026.11.21 (토) 15:00',dateSub:'약 2시간 · 이번 달 한 번 진행',pm:'양덕 공방',ps:'내 위치에서 800m',fee:[0,8000,0],hero:'',extra:'초보 환영',host:'버터한스푼',hostLv:'Lv.6',hostMsg:'오븐 없어도 배워 갈 수 있어요.',intro:['처음이어도 괜찮아요','재료를 미리 계량해 둬서 바로 시작해요. 구운 쿠키는 포장해 가져가요.'],give:'재료, 앞치마, 포장 상자',bring:'없음',reviews:[['4.5','맛있고 쉬웠어요']]}
+    run:{kind:'커뮤니티',cat:'스포츠',icon:'i_run',cn:'run',catName:'러닝',title:'출근 전 러닝해요',tags:'#러닝  #양덕  #직장인',date:'26.11.23 (월) 06:30',place:'양덕 다이소 앞 · 내 위치에서 350m',cap:10,got:8,dateFull:'2026.11.23 (월) 06:30',dateSub:'약 1시간 · 매주 월요일 진행',pm:'양덕 다이소 앞',ps:'내 위치에서 350m',fee:[0,0,0],hero:'runbeach',extra:'초보 환영',host:'러닝메이트',hostLv:'스포츠 상위 10%',hostMsg:'천천히 같이 뛰어요.',intro:['처음이어도 괜찮아요','5km를 편한 속도로 함께 달리고, 끝나면 각자 출근해요.'],give:'없음',bring:'러닝화, 물',reviews:[['5.0','아침이 달라졌어요'],['4.5','속도를 맞춰 줘서 좋았어요']]},
+    art:{kind:'클래스',sessions:['11.07 (토) 14:00','11.14 (토) 14:00','11.21 (토) 14:00'],curri:[['오일파스텔과 친해지기','재료 고르는 법, 문지르기·긁기 기법'],['풍경 한 장 완성','노을 하늘과 바다를 순서대로 쌓아요'],['내 그림 마무리','액자에 넣을 수 있게 정리해요']],cat:'미술',icon:'i_art',cn:'draw',catName:'드로잉',title:'주말 드로잉 클래스',full:'[주말 드로잉 클래스]\n서교동 카페에서 그리는 오일파스텔',tags:'#드로잉  #오일파스텔  #초보',date:'26.11.07 (토) 14:00',place:'서울 마포구 서교동',cap:12,got:11,dateFull:'2026.11.07 (토) 14:00',dateSub:'약 2시간 · 매주 토요일 진행',pm:'서울 마포구 서교동',ps:'홍대입구역 9번 출구 도보 5분',fee:[0,3000,20000],feeNote:'보증금은 참석이 확인되면 전액 돌려드려요.',hero:'paints',extra:'초보 환영',host:'김작가',hostLv:'미술 상위 3%',hostMsg:'일상에 따뜻한 색을 채워 드려요.',intro:['그림을 못 그려도 괜찮아요','전문가용 오일파스텔과 드로잉 전용지를 무료로 빌려드려요. 처음이어도 색을 부드럽게 섞는 법부터 1:1로 알려드려요.'],give:'오일파스텔 48색, 드로잉 전용지, 앞치마',bring:'편한 마음가짐',reviews:[['4.5','너무 친절하고 즐거웠어요'],['5.0','처음인데도 재미있게 배웠어요']]},
+    sport:{kind:'커뮤니티',cat:'스포츠',icon:'i_sport',cn:'etc',catName:'농구',title:'토요일 아침 농구',tags:'#농구  #양덕  #3대3',date:'26.11.14 (토) 09:00',place:'양덕 근린공원 코트 · 내 위치에서 600m',cap:6,got:4,dateFull:'2026.11.14 (토) 09:00',dateSub:'약 2시간 · 격주 토요일 진행',pm:'양덕 근린공원 코트',ps:'내 위치에서 600m',fee:[3000,0,0],hero:'',extra:'경험자 환영',host:'양덕 커리',hostLv:'스포츠 상위 20%',hostMsg:'가볍게 몸 풀고 3대3 해요.',intro:['공 없어도 괜찮아요','공은 제가 가져가요. 실력보다 즐겁게 뛰는 게 먼저예요.'],give:'농구공',bring:'운동화, 물',reviews:[['4.5','분위기가 좋아요']]},
+    music:{kind:'커뮤니티',cat:'음악·합주',icon:'i_music',cn:'etc',catName:'합주',title:'처음 합주 같이 해요',tags:'#합주  #베이스  #초보',date:'26.11.19 (목) 19:30',place:'양덕 합주실 · 내 위치에서 1.2km',cap:5,got:2,dateFull:'2026.11.19 (목) 19:30',dateSub:'약 2시간 · 매주 목요일 진행',pm:'양덕 합주실',ps:'내 위치에서 1.2km',fee:[10000,0,0],hero:'',extra:'초보 환영',host:'베이스초보',hostLv:'음악 상위 35%',hostMsg:'악기가 없어도 와 보세요.',intro:['악기를 막 시작했어도 괜찮아요','쉬운 곡 하나를 정해서 끝까지 맞춰 봐요. 합주실 대관비는 회비로 내요.'],give:'앰프, 드럼',bring:'본인 악기(없으면 미리 말해 주세요)',reviews:[['5.0','처음 합주가 재밌었어요']]},
+    cook:{kind:'클래스',sessions:['11.21 (토) 15:00','11.28 (토) 15:00'],curri:[['반죽 기초','버터·설탕 비율과 반죽 온도'],['모양 내기','초코칩·말차 두 가지 쿠키'],['굽고 포장하기','구운 쿠키를 상자에 담아 가요']],cat:'요리',icon:'i_cook',cn:'bake',catName:'베이킹',title:'원데이 쿠키 클래스',tags:'#베이킹  #쿠키  #원데이',date:'26.11.21 (토) 15:00',place:'양덕 공방 · 내 위치에서 800m',cap:8,got:7,dateFull:'2026.11.21 (토) 15:00',dateSub:'약 2시간 · 이번 달 한 번 진행',pm:'양덕 공방',ps:'내 위치에서 800m',fee:[0,8000,0],hero:'',extra:'초보 환영',host:'버터한스푼',hostLv:'요리 상위 4%',hostMsg:'오븐 없어도 배워 갈 수 있어요.',intro:['처음이어도 괜찮아요','재료를 미리 계량해 둬서 바로 시작해요. 구운 쿠키는 포장해 가져가요.'],give:'재료, 앞치마, 포장 상자',bring:'없음',reviews:[['4.5','맛있고 쉬웠어요']]}
   },
   pins:{sport:[98,118],music:[338,156],art:[52,306],cook:[170,344],run:[242,202]},
   loc:'포항시 북구 양덕동',sess:{art:0,cook:0},msgs:{},mQs:'',mapOff:null,
@@ -395,13 +410,13 @@ const fresh=()=>({
   mTab:'내 취미',mChip:'전체',mSeg:'전체',mQ:'',hideDone:false,mSort:null,pLiked:{},
   form:null,
   scheds:[
-    {s:'승인 완료',d:'D-1',t:'영일대 같이 러닝해요',time:'17:55',p:'영일대 해수욕장',st:'참가 확정',c:'15/17명',img:'shoes'},
-    {s:'승인 완료',d:'D-3',t:'을지로 필름 산책',time:'13:00',p:'을지로3가역',st:'참가 확정',c:'6/8명',img:'camera'},
-    {s:'승인 완료',d:'D-6',t:'초보 뜨개 모임',time:'19:00',p:'한동대 학생회관',st:'참가 확정',c:'4/6명',img:'yarn2'},
-    {s:'승인 완료',d:'D-9',t:'오일파스텔 드로잉',time:'14:00',p:'포항 남구',st:'참가 확정',c:'9/10명',img:'pastel'},
-    {s:'예약 확정',d:'D-12',t:'해변 배구 체험',time:'10:00',p:'영일대 해수욕장',st:'예약 확정',c:'8/12명',img:'volley'}],
-  schChip:'전체',schAll:false,hobAll:false,recChip:'전체',
-  recs:[{img:'yarn',pub:true},{img:'camera',pub:true},{img:'shoes',pub:true},{icon:'palette',cat:'draw',pub:false},{img:'yarn2',pub:true},{icon:'cookie',cat:'bake',pub:false}],
+    {s:'예약 완료',d:'D-1',t:'영일대 같이 러닝해요',time:'17:55',p:'영일대 해수욕장',pay:'무료',c:'15/17명',img:'shoes'},
+    {s:'예약 완료',d:'D-3',t:'을지로 필름 산책',time:'13:00',p:'을지로3가역',pay:'결제 완료 5,000원',c:'6/8명',img:'camera'},
+    {s:'예약 대기중',d:'D-6',t:'초보 뜨개 모임',time:'19:00',p:'한동대 학생회관',pay:'무료',c:'4/6명',img:'yarn2'},
+    {s:'예약 완료',d:'D-9',t:'오일파스텔 드로잉',time:'14:00',p:'포항 남구',pay:'결제 완료 23,000원',c:'9/10명',img:'pastel'},
+    {s:'예약 대기중',d:'D-12',t:'해변 배구 체험',time:'10:00',p:'영일대 해수욕장',pay:'현장 결제 5,000원',c:'8/12명',img:'volley'}],
+  schChip:'전체',schAll:false,hobAll:false,recChip:'전체',recHobby:'전체',mapOpen:false,mapCat:'전체',host:null,
+  recs:[{img:'yarn',h:'knit',pub:true},{img:'camera',h:'film',pub:true},{img:'shoes',h:'run',pub:true},{icon:'palette',cat:'draw',h:'draw',pub:false},{img:'yarn2',h:'knit',pub:true},{icon:'cookie',cat:'bake',h:'bake',pub:false},{img:'runbeach',h:'run',pub:false},{img:'pastel',h:'draw',pub:true},{icon:'camera',cat:'film',h:'film',pub:false}],
   recBase:{all:50,pub:38,prv:12}
 });
 let S=fresh();
@@ -409,6 +424,11 @@ const CHIP_ORDER=['knit','film','run','draw','bake'];
 const chipHobbies=()=>[...S.hobbies].sort((a,b)=>{const x=CHIP_ORDER.indexOf(a.id),y=CHIP_ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y)}).map(h=>h.name);
 const hob=()=>S.hobbies.find(h=>h.id===S.hobby)||S.hobbies[0];
 const left=m=>Math.max(0,m.cap-m.got);
+// 2차 개선: 레벨 대신 '카테고리 안에서 기록 빈도 상위 n%'
+const rank=h=>h.count?`${h.grp||'기타'} 상위 ${h.pct}%`:'첫 기록 전';
+const rankBadge=h=>`<button type="button" class="badge lv" data-a="rankInfo" data-v="${h.id}" style="border:0">${i('trending-up',14)}${esc(rank(h))}</button>`;
+const feeTotal=m=>m.fee[0]+m.fee[1]+m.fee[2];
+const rulesOf=m=>m.rules||(m.kind==='클래스'?['시작 10분 전까지 도착해 주세요','수업 3일 전까지 취소하면 전액 환불돼요','재료는 수업 중에만 써요']:['약속 시간에 늦으면 미리 채팅으로 알려 주세요','당일 불참은 다음 신청이 제한될 수 있어요','처음 온 사람도 편하게 어울려요']);
 const today=()=>{const d=new Date();const w='일월화수목금토'[d.getDay()];return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${w})`};
 const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -431,7 +451,7 @@ home(){
   if(S.homeChip!=='전체')list=list.filter(p=>p.catName===S.homeChip);
   const chips=['전체',...chipHobbies()];
   return `<div class="top">${STATUS}<div class="head"><span style="flex:1"><img class="logo" src="${IMG.logo_s}" alt="hobby digging"></span>
-    <button type="button" class="ib" data-a="soon" data-v="알림" aria-label="알림">${i('bell')}</button></div></div>
+    <button type="button" class="ib" data-a="go" data-v="msearch" aria-label="취미·모임 검색">${i('search')}</button><button type="button" class="ib" data-a="soon" data-v="알림" aria-label="알림">${i('bell')}</button></div></div>
   <div class="scroll">
     ${S.banner?`<div class="banner"><button type="button" class="st" data-a="tab" data-v="my"><span class="row"><span class="badge date">오늘</span><span class="b2b">영일대 같이 러닝해요</span></span><span class="row t3">${i('map-pin',14)}영일대 해수욕장 · 17:55</span></button><button type="button" class="ib" data-a="closeBanner" aria-label="배너 닫기">${i('x',20)}</button></div>`:''}
     <div class="tabs" style="margin-top:12px">${['추천','팔로잉'].map(t=>`<button type="button" class="tab ${S.homeTab===t?'on':''}" data-a="homeTab" data-v="${t}">${t}</button>`).join('')}</div>
@@ -451,20 +471,20 @@ chat(){
 record(){
   let hs=[...S.hobbies];
   if(S.sort==='기록 많은 순')hs.sort((a,b)=>b.count-a.count);
-  if(S.sort==='레벨 높은 순')hs.sort((a,b)=>b.lv-a.lv);
+  if(S.sort==='상위 % 높은 순')hs.sort((a,b)=>(a.count?a.pct:999)-(b.count?b.pct:999));
   return `<div class="top">${STATUS}<div class="head"><h2>기록</h2></div></div>
   <div class="scroll"><div style="padding:0 20px;display:flex;flex-direction:column;gap:12px">
     <div class="row" style="justify-content:space-between;height:40px"><span class="row"><span class="t2">내 취미</span><span class="t2 brandtx">${S.hobbies.length}</span></span><button type="button" class="ib" data-a="sort" aria-label="정렬: ${S.sort}" style="margin-right:-8px">${i('list-filter')}</button></div>
     <div class="grid2">
       <button type="button" class="hcard add" data-a="addHobby"><span class="tile" style="background:var(--subtle);color:var(--tx3)">${i('plus')}</span><span><span class="t2" style="color:var(--tx2);display:block">취미 추가하기</span><span class="t3">새 취미를 기록해 보세요</span></span></button>
-      ${hs.map(h=>{const c=CAT[h.id]||CAT.etc;return `<div style="position:relative"><button type="button" class="hcard" data-a="pickHobby" data-v="${h.id}"><span class="tile" style="background:${c.bg};color:${c.fg}">${i(h.icon)}</span><span><span class="t2" style="display:block">${esc(h.name)}</span><span class="t3"><span class="brandtx" style="font-weight:500">Lv.${h.lv}</span> · ${h.count}번 기록</span></span></button><button type="button" class="more" data-a="hobbyMenu" data-v="${h.id}" aria-label="${esc(h.name)} 메뉴">${i('ellipsis-vertical',20)}</button></div>`}).join('')}
+      ${hs.map(h=>{const c=CAT[h.id]||CAT.etc;return `<div style="position:relative"><button type="button" class="hcard" data-a="pickHobby" data-v="${h.id}"><span class="tile" style="background:${c.bg};color:${c.fg}">${i(h.icon)}</span><span><span class="t2" style="display:block">${esc(h.name)}</span><span class="t3" style="display:block;white-space:nowrap"><span class="brandtx" style="font-weight:500">${esc(rank(h))}</span></span><span class="t3">${h.count}번 기록</span></span></button><button type="button" class="more" data-a="hobbyMenu" data-v="${h.id}" aria-label="${esc(h.name)} 메뉴">${i('ellipsis-vertical',20)}</button></div>`}).join('')}
     </div></div><div class="tabspace"></div></div>${tabbar('record')}`;
 },
 
 start(){
   const h=hob(),c=CAT[h.id]||CAT.etc,paused=S.timer&&!S.timer.running&&S.timer.hobby===h.id&&S.timer.saved;
   return `${sub('기록 시작')}<div class="scroll"><div style="padding:8px 20px 0;display:flex;flex-direction:column;gap:20px">
-    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">${catBadge(h.id,h.name+' · Lv.'+h.lv,h.icon)}<div><h1 class="h1">오늘 활동, 어떻게 남길까요?</h1><div style="color:var(--tx2);margin-top:6px">지금 시작하거나, 끝낸 활동을 바로 남겨요.</div></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">${catBadge(h.id,h.name+' · '+rank(h),h.icon)}<div><h1 class="h1">오늘 활동, 어떻게 남길까요?</h1><div style="color:var(--tx2);margin-top:6px">지금 시작하거나, 끝낸 활동을 바로 남겨요.</div></div></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       ${paused?`<button type="button" class="opt" data-a="resume"><span class="tile" style="background:var(--brand-soft);color:var(--sky-600)">${i('play')}</span><span style="flex:1"><span class="t2" style="display:block">이어서 하기</span><span class="t3">남은 시간 ${S.timer.free?'자유':mmss(S.timer.remain)}</span></span>${i('chevron-right',20)}</button>`:''}
       <button type="button" class="opt" data-a="go" data-v="setup"><span class="tile" style="background:var(--subtle)">${i('timer')}</span><span style="flex:1"><span class="t2" style="display:block">타이머 켜고 시작하기</span><span class="t3">시간을 재면서 취미를 해요</span></span>${i('chevron-right',20)}</button>
@@ -475,7 +495,7 @@ start(){
 setup(){
   const h=hob(),free=S.setup==='자유',saved=S.quick.includes(S.setup);
   return `${sub('타이머 설정')}<div class="scroll"><div style="padding:8px 20px 0;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding-bottom:12px">${catBadge(h.id,h.name+' · Lv.'+h.lv,h.icon)}<div><h1 class="h1">몇 분 할까요?</h1><div style="color:var(--tx2);margin-top:6px">오늘 여유에 맞춰 시간을 정해요.</div></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding-bottom:12px">${catBadge(h.id,h.name+' · '+rank(h),h.icon)}<div><h1 class="h1">몇 분 할까요?</h1><div style="color:var(--tx2);margin-top:6px">오늘 여유에 맞춰 시간을 정해요.</div></div></div>
     <div class="t2">내 퀵 타이머</div>
     <div class="seg">${S.quick.map(q=>`<button type="button" class="${S.setup===q?'on':''}" data-a="quick" data-v="${q}">${q==='자유'?'자유':q+'분'}</button>`).join('')}</div>
     <div class="card" style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:8px">
@@ -494,7 +514,7 @@ timer(){
   const t=S.timer,h=hob(),C=2*Math.PI*99;
   const pct=t.free?0:Math.round((1-t.remain/t.total)*100);
   return `${sub('타이머')}<div class="scroll"><div style="padding:8px 20px 0;display:flex;flex-direction:column;gap:20px">
-    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><span class="row">${catBadge(h.id,h.name+' · Lv.'+h.lv,h.icon)}<span class="badge">${t.free?'자유 세션':Math.round(t.total/60)+'분 세션'}</span></span><div><h1 class="h1">짧게라도 취미를 시작해요</h1><div style="color:var(--tx2);margin-top:6px">타이머가 끝나면 오늘의 기록 작성으로 바로 이어져요.</div></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><span class="row">${catBadge(h.id,h.name+' · '+rank(h),h.icon)}<span class="badge">${t.free?'자유 세션':Math.round(t.total/60)+'분 세션'}</span></span><div><h1 class="h1">짧게라도 취미를 시작해요</h1><div style="color:var(--tx2);margin-top:6px">타이머가 끝나면 오늘의 기록 작성으로 바로 이어져요.</div></div></div>
     <div class="card" style="padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:28px">
       <div class="ring"><svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true"><circle cx="104" cy="104" r="99" stroke="#E5E8EB"/><circle id="ringP" cx="104" cy="104" r="99" stroke="#9FB9BA" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" style="transition:stroke-dashoffset .9s linear"/></svg>
         <div class="ringc"><span class="state ${t.running?'':'paused'}" id="tState"><i></i>${t.running?'진행 중':'일시정지'}</span><span class="display" id="tTime" style="line-height:60px">${mmss(t.free?t.elapsed:t.remain)}</span><span style="font-size:11px;line-height:14px;font-weight:500;color:var(--tx3)" id="tSub">${t.free?'지금까지 한 시간':'남은 시간 · '+pct+'% 진행'}</span></div></div>
@@ -518,7 +538,7 @@ write(){
     <div class="sect"><div class="lab">함께한 사람<small>${d.people}명</small></div><div class="row" style="gap:8px">${Array(d.people).fill(0).map((_,x)=>`<button type="button" data-a="rmPerson" aria-label="함께한 사람 빼기">${av(44)}</button>`).join('')}<button type="button" class="avatar" data-a="addPerson" style="width:44px;height:44px;background:var(--subtle);color:var(--tx3)" aria-label="함께한 사람 추가">${i('plus',20)}</button></div></div>
     <div class="sect"><div class="lab" style="margin-bottom:4px">공개 대상</div>${[['전체 공개','누구나 볼 수 있어요'],['친구 공개','서로 팔로우한 사람만 볼 수 있어요'],['나만 보기','나만 볼 수 있어요']].map(([a,b])=>`<button type="button" class="radio ${d.vis===a?'on':''}" data-a="vis" data-v="${a}" role="radio" aria-checked="${d.vis===a}"><i></i><span><span style="display:block">${a}</span><span class="t3">${b}</span></span></button>`).join('')}</div>
     <div class="sect">${[['share','홈 피드에 공유'],['archive','아카이브에만 저장'],['ai','AI 캡션 기능']].map(([k,l],x)=>`${x?'<div class="hr"></div>':''}<div class="lrow"><span>${l}</span><button type="button" class="toggle ${d[k]?'on':''}" style="margin-left:auto" data-a="tgl" data-v="${k}" role="switch" aria-checked="${!!d[k]}" aria-label="${l}"></button></div>`).join('')}</div>
-  </div></div><div class="bottom"><button type="button" class="btn" data-a="finish">기록 완료하기</button></div>`;
+  </div></div><div class="bottom"><div class="t3" style="text-align:center;margin-bottom:8px">${d.share&&d.vis!=='나만 보기'?`${esc(d.vis)}로 홈 피드에 게시돼요`:'홈 피드에 올리지 않고 나만 저장해요'}</div><button type="button" class="btn" data-a="finish">기록 완료하기</button></div>`;
 },
 
 saved(){
@@ -526,16 +546,18 @@ saved(){
   return `<div class="top">${STATUS}<div class="subhead"><button type="button" class="ib" data-a="savedClose" aria-label="닫기">${i('x')}</button><span></span><span></span></div></div>
   <div class="scroll"><div style="padding:0 20px;display:flex;flex-direction:column;gap:16px">
     <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center">${i('check',28)}</span><h1 class="h1">기록이 저장됐어요</h1></div>
+    ${(()=>{const v=r.vis||'전체 공개',pub=r.shared;return pub?`<div class="notice pub">${i('users',18)}<span><b style="display:block">${esc(v)} · 홈 피드에 게시됐어요</b>${v==='친구 공개'?'서로 팔로우한 사람만 볼 수 있어요.':'다른 사람도 홈에서 이 기록을 볼 수 있어요.'}</span></div>`:`<div class="notice prv">${i('bookmark',18)}<span><b style="display:block;color:var(--tx)">${v==='나만 보기'?'나만 보기':esc(v)} · 내 아카이브에만 저장됐어요</b>홈 피드에 올라가지 않았어요. MY › 나의 기록에서 볼 수 있어요.</span></div>`})()}
     <div class="card" style="overflow:hidden">${r.photo?`<div style="height:140px">${thumb(r.photo).replace('<img','<img style="width:100%;height:100%;object-fit:cover"')}</div>`:`<div style="height:140px;background:${c.bg};color:${c.fg};display:grid;place-items:center">${i(h.icon,40)}</div>`}
       <div style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="row">${catBadge(r.hobby,h.name,h.icon)}<span class="cm" style="color:var(--tx3)">${esc(r.date)}</span></span><div class="t2">${esc(r.title)}</div>
       <div class="row t3" style="gap:10px;flex-wrap:wrap">${r.place?`<span class="row" style="gap:4px">${i('map-pin',14)}${esc(r.place)}</span>`:''}${r.dist?`<span class="row" style="gap:4px">${i('route',14)}${esc(r.dist)}</span>`:''}<span class="row" style="gap:4px">${i('clock',14)}${esc(r.dur)}</span></div>
       ${r.caption?`<div style="white-space:pre-line;color:var(--tx2)">${esc(r.caption)}</div>`:''}<div class="tags">${esc(r.tags)}</div></div></div>
-    <button type="button" class="link" data-a="tab" data-v="my" style="background:var(--subtle);border:0;padding:12px 14px">${i('trending-up',20)}<span class="cm" style="flex:1;font-size:13px;line-height:18px">${esc(h.name)} 기록이 ${r.from}개에서 ${r.from+1}개로 늘었어요</span>${i('chevron-right',18)}</button>
+    <button type="button" class="link" data-a="tab" data-v="my" style="background:var(--subtle);border:0;padding:12px 14px">${i('trending-up',20)}<span class="cm" style="flex:1;font-size:13px;line-height:18px">${esc(h.name)} 기록이 ${r.from}개에서 ${r.from+1}개로 늘었어요${r.rankTo?`<br><b class="brandtx">${esc(r.rankFrom)} → ${esc(r.rankTo)}</b>`:''}</span>${i('chevron-right',18)}</button>
   </div></div><div class="bottom" style="border-top:0"><button type="button" class="btn" data-a="tab" data-v="my">내 기록 보기</button></div>`;
 },
 
 map(){
-  const vis=Object.keys(S.pins).filter(k=>S.mapChip==='전체'||S.meets[k].kind===S.mapChip);
+  const vis=Object.keys(S.pins).filter(k=>(S.mapChip==='전체'||S.meets[k].kind===S.mapChip)&&(S.mapCat==='전체'||S.meets[k].cat===S.mapCat));
+  const cats=['전체',...new Set(Object.values(S.meets).filter(x=>S.mapChip==='전체'||x.kind===S.mapChip).map(x=>x.cat))];
   const m=S.meets[S.sel];
   const chips=['전체','커뮤니티','클래스'];
   const pinHtml=k=>{const [x,y]=S.pins[k],sel=k===S.sel,w=sel?64:48,bh=sel?72:56,r=sel?16:14,tail=sel?8:7;
@@ -545,36 +567,41 @@ map(){
       <span class="mlabel" style="left:100px;top:142px">양덕 근린공원</span><span class="mlabel" style="left:287px;top:232px">다이소</span>
       <div class="me" id="me"><i class="h"></i><i class="rg"></i><i class="d"></i></div><span class="mlabel" style="left:164px;top:240px">내 위치</span>
       ${vis.map(pinHtml).join('')}</div></div>
-    <div class="top" style="box-shadow:0 1px 0 var(--line)">${STATUS}<div class="head"><button type="button" class="row" style="flex:1;gap:4px;min-width:0" data-a="setLoc" aria-label="내 위치 설정"><span style="color:var(--sky-600);display:flex">${i('map-pin',20)}</span><span style="font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.loc)}</span>${i('chevron-down',20)}</button><button type="button" class="ib" data-a="go" data-v="msearch" aria-label="모임·클래스 검색">${i('search')}</button></div>
-    <div class="tabs" style="border-bottom:0">${chips.map(c=>`<button type="button" class="tab ${S.mapChip===c?'on':''}" data-a="mapChip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+    <div class="top" style="box-shadow:0 1px 0 var(--line)">${STATUS}<div class="head"><button type="button" class="row" style="flex:1;gap:4px;min-width:0" data-a="setLoc" aria-label="내 위치 설정"><span style="color:var(--sky-600);display:flex">${i('map-pin',20)}</span><span style="font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.loc)}</span>${i('chevron-down',20)}</button><button type="button" class="ib" data-a="go" data-v="msearch" aria-label="모임·클래스 검색">${i('search')}</button><button type="button" class="bs pri" data-a="hostNew" style="flex:none">${i('plus',16)}열기</button></div>
+    <div class="tabs" style="border-bottom:0">${chips.map(c=>`<button type="button" class="tab ${S.mapChip===c?'on':''}" data-a="mapChip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="cats" style="padding-top:8px">${cats.map(c=>`<button type="button" class="chip ${S.mapCat===c?'on':''}" data-a="mapCat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
     <button type="button" class="locate" data-a="locate" aria-label="내 위치로 이동">${i('locate-fixed',20)}</button>
-    <div class="mcard" id="mcard"><div class="row" style="gap:12px;align-items:flex-start"><div style="width:88px;height:88px;border-radius:12px;background:var(--subtle);display:grid;place-items:center;flex:none"><img src="${IMG[m.icon]}" alt="" style="width:68px;height:68px;object-fit:contain"></div>
+    <div class="msheet ${S.mapOpen?'open':''}" id="msheet"><button type="button" class="mgrab" data-a="mapToggle" aria-label="${S.mapOpen?'지도 보기':'목록으로 보기'}"><i></i><span class="cm" style="color:var(--tx3)">${S.mapOpen?'아래로 내리면 지도 보기':`위로 올리면 목록 보기 · ${vis.length}개`}</span></button>
+      <div class="mlist">${m&&vis.includes(S.sel)?`<div class="mfirst"><div class="row" style="gap:12px;align-items:flex-start"><div style="width:88px;height:88px;border-radius:12px;background:var(--subtle);display:grid;place-items:center;flex:none"><img src="${IMG[m.icon]||''}" alt="" style="width:68px;height:68px;object-fit:contain"></div>
       <div style="min-width:0;display:flex;flex-direction:column;gap:6px;flex:1"><span class="row" style="gap:6px"><span class="badge ${m.kind==='클래스'?'cls':''}">${m.kind}</span><span class="t2" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.title)}</span></span><span class="tags">${esc(m.tags)}</span><span style="display:flex;flex-direction:column;gap:4px"><span class="row t3" style="gap:4px">${i('calendar',14)}${esc(m.date)}</span><span class="row t3" style="gap:4px;align-items:flex-start">${i('map-pin',14)}<span style="min-width:0">${esc(m.place)}</span></span></span></div></div>
-      <div class="row" style="gap:12px"><span class="row t3" style="gap:4px;flex:none">${i('users',14)}${m.got}/${m.cap}명</span><button type="button" class="btn l" data-a="openDetail" data-v="${S.sel}" style="flex:1;font-size:15px;line-height:20px">${m.kind==='클래스'?'클래스 보기 및 예약하기':'상세보기 및 신청하기'}</button></div></div>
+      <div class="row" style="gap:12px"><span class="row t3" style="gap:4px;flex:none">${i('users',14)}${m.got}/${m.cap}명 · ${feeTotal(m)?won(feeTotal(m)):'무료'}</span><button type="button" class="btn l" data-a="openDetail" data-v="${S.sel}" style="flex:1;font-size:15px;line-height:20px">${m.kind==='클래스'?'클래스 보기 및 예약하기':'상세보기 및 신청하기'}</button></div></div>`:''}
+      ${S.mapOpen?`<div class="t2" style="padding:8px 20px 0">주변 ${esc(S.mapChip==='전체'?'모임·클래스':S.mapChip)} ${vis.length}개</div>${vis.filter(k=>k!==S.sel).map(k=>{const x=S.meets[k];return `<button type="button" class="srow" data-a="openDetail" data-v="${k}"><span class="sth"><img src="${IMG[x.icon]||''}" alt=""></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span class="row" style="gap:6px"><span class="badge ${x.kind==='클래스'?'cls':''}">${x.kind}</span><span class="b2b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</span></span><span class="t3">${esc(x.date)}</span><span class="t3" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.place)}</span></span><span class="t3" style="flex:none;text-align:right">${x.got}/${x.cap}명<br>${feeTotal(x)?won(feeTotal(x)):'무료'}</span></button>`}).join('')}`:''}
+      ${vis.length?'':'<div class="empty">이 조건의 모임이 없어요.</div>'}</div></div>
     ${tabbar('map')}`;
 },
 
 detail(){
-  const m=S.meets[S.cur],l=left(m),done=S.applied[S.cur],total=m.fee[0]+m.fee[1]+m.fee[2],liked=S.meetLiked[S.cur],cls=m.kind==='클래스';
+  const m=S.meets[S.cur],l=left(m),done=S.applied[S.cur],total=feeTotal(m),free=!total,liked=S.meetLiked[S.cur],cls=m.kind==='클래스',when=cls?'2026.'+m.sessions[S.sess[S.cur]||0]:m.dateFull;
   return `<div class="ontop">${STATUS}<div class="barr"><button type="button" class="round" data-a="back" aria-label="뒤로">${i('chevron-left',20)}</button><span style="flex:1"></span><button type="button" class="round" data-a="share" aria-label="공유">${i('share-2',20)}</button><button type="button" class="round ${liked?'liked':''}" data-a="meetLike" aria-label="찜하기" aria-pressed="${!!liked}">${i('heart',20)}</button></div></div>
   <div class="scroll"><div class="hero">${m.hero?`<img class="full" src="${IMG[m.hero]}" alt="">`:`<img src="${IMG[m.icon]}" alt="" style="width:102px;height:102px;object-fit:contain">`}${m.hero?'<span class="counter">1/3</span>':''}</div>
     <div style="padding:20px;display:flex;flex-direction:column;gap:24px">
-      <div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="flex-wrap:wrap"><span class="badge ${cls?'cls':''}">${m.kind}</span>${catBadge(m.cn,m.catName)}${l===0?'<span class="badge">모집 마감</span>':l<=1?`<span class="badge urgent">마감 임박 · ${l}자리</span>`:`<span class="badge lv">${l}자리 남음</span>`}<span class="badge">${esc(m.extra)}</span></div><h1 class="h1" style="font-size:20px;line-height:28px;white-space:pre-line;text-wrap:initial">${esc(m.full||m.title)}</h1></div>
-      <div class="info"><div class="row" style="gap:12px">${i('calendar',20)}<span><span class="b2b" style="display:block">${esc(m.dateFull)}</span><span class="t3">${esc(m.dateSub)}</span></span></div><div class="hr"></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="flex-wrap:wrap"><span class="badge ${cls?'cls':''}">${m.kind}</span>${catBadge(m.cn,m.catName)}${free?'<span class="badge lv">무료</span>':''}${l===0?'<span class="badge">모집 마감</span>':l<=1?`<span class="badge urgent">마감 임박 · ${l}자리</span>`:`<span class="badge lv">${l}자리 남음</span>`}<span class="badge">${esc(m.extra)}</span></div><h1 class="h1" style="font-size:20px;line-height:28px;white-space:pre-line;text-wrap:initial">${esc(m.full||m.title)}</h1></div>
+      <div class="info"><div class="row" style="gap:12px">${i('calendar',20)}<span><span class="b2b" style="display:block">${esc(when)}</span><span class="t3">${esc(m.dateSub)}</span></span></div><div class="hr"></div>
         <div class="row" style="gap:12px">${i('map-pin',20)}<span style="flex:1;min-width:0"><span class="b2b" style="display:block">${esc(m.pm)}</span><span class="t3">${esc(m.ps)}</span></span><button type="button" class="bs" data-a="toMap">${i('map',16)}지도 보기</button></div><div class="hr"></div>
-        <div class="row" style="gap:12px">${i('users',20)}<span><span class="b2b" style="display:block">${m.cap}명 ${cls?'정원':'모집'} · ${m.got}명 ${cls?'예약':'신청'}</span><span class="t3">${done?'신청을 마쳤어요':l?l+'자리 더 신청할 수 있어요':'모집이 끝났어요'}</span></span></div></div>
+        <div class="row" style="gap:12px">${i('users',20)}<span><span class="b2b" style="display:block">${m.cap}명 ${cls?'정원':'모집'} · ${m.got}명 ${cls?'예약':'신청'}</span><span class="t3">${done?esc(done)+' 상태예요 · MY 일정에서 확인':l?l+'자리 더 신청할 수 있어요':'모집이 끝났어요'}</span></span></div></div>
       ${cls?`<div style="display:flex;flex-direction:column;gap:10px"><span class="t2">회차 선택</span><div class="row" style="gap:8px;flex-wrap:wrap">${m.sessions.map((x,n)=>`<button type="button" class="chip ${S.sess[S.cur]===n?'on':''}" data-a="pickSess" data-v="${n}" ${done?'disabled':''}>${x}</button>`).join('')}</div></div>`:''}
-      <div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><span class="t2">${cls?'수강료':'참가비'} 세부 내역</span><span class="t2 brandtx">총 ${won(total)}</span></div>
-        <div class="feetable">${[['회비',m.fee[0]],['재료비',m.fee[1]],['보증금',m.fee[2]]].map(([a,b])=>`<div><div class="cm" style="color:var(--tx3)">${a}</div><div class="b2b">${won(b)}</div></div>`).join('')}</div>${m.feeNote?`<div class="row t3" style="gap:6px">${i('info',14)}${esc(m.feeNote)}</div>`:''}</div>
+      ${free?'':`<div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><span class="t2">${cls?'수강료':'참가비'} 세부 내역</span><span class="t2 brandtx">총 ${won(total)}</span></div>
+        <div class="feetable" style="grid-template-columns:repeat(${[m.fee[0],m.fee[1],m.fee[2]].filter(Boolean).length},1fr)">${[['회비',m.fee[0]],['재료비',m.fee[1]],['보증금',m.fee[2]]].filter(x=>x[1]).map(([a,b])=>`<div><div class="cm" style="color:var(--tx3)">${a}</div><div class="b2b">${won(b)}</div></div>`).join('')}</div><div class="row t3" style="gap:6px">${i('info',14)}앱에서 결제하거나 현장에서 낼 수 있어요</div>`}${!free&&m.feeNote?`<div class="row t3" style="gap:6px">${i('info',14)}${esc(m.feeNote)}</div>`:''}${free?'':'</div>'}
     </div><div style="height:8px;background:var(--subtle)"></div>
     <div style="padding:28px 20px;display:flex;flex-direction:column;gap:28px">
       <div style="display:flex;flex-direction:column;gap:12px"><span class="t2">${cls?'클래스 강사':'모임 호스트'}</span><div class="row" style="gap:12px">${av(48)}<span style="flex:1;min-width:0"><span class="row"><span class="b2b">${esc(m.host)}</span><span class="badge lv">${m.hostLv}</span></span><span class="t3">${esc(m.hostMsg)}</span></span><button type="button" class="bs" data-a="ask">${i('message-square',16)}문의</button></div></div>
       <div style="display:flex;flex-direction:column;gap:8px"><span class="t2">${esc(m.intro[0])}</span><span style="color:var(--tx2)">${esc(m.intro[1])}</span></div>
       ${cls?`<div style="display:flex;flex-direction:column;gap:12px"><span class="t2">커리큘럼</span><ol class="curri">${m.curri.map(([a,b],n)=>`<li><b>${n+1}</b><span><span class="b2b" style="display:block">${esc(a)}</span><span class="t3">${esc(b)}</span></span></li>`).join('')}</ol></div>`:''}
       <div style="display:flex;flex-direction:column;gap:8px"><span class="t2">제공 및 준비물</span><div class="row" style="gap:12px;align-items:flex-start"><span class="t3" style="width:44px;flex:none;line-height:22px">제공</span><span>${esc(m.give)}</span></div><div class="row" style="gap:12px;align-items:flex-start"><span class="t3" style="width:44px;flex:none;line-height:22px">준비물</span><span>${esc(m.bring)}</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="t2">${cls?'클래스':'모임'} 규칙</span><ul class="rules">${rulesOf(m).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
       <div style="display:flex;flex-direction:column;gap:12px"><span class="t2">후기</span><div class="grid2">${m.reviews.map(([s,t])=>`<div style="background:var(--subtle);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><span class="row b2b" style="gap:4px;color:#E8A317">${i('star',14)}<span style="color:var(--tx)">${s}</span></span><span class="t3">${esc(t)}</span></div>`).join('')}</div></div>
     </div></div>
-  <div class="bottom row" style="gap:12px;padding-top:13px;padding-bottom:34px"><button type="button" class="heartbtn ${liked?'liked':''}" data-a="meetLike" aria-label="찜하기">${i('heart')}</button><span style="flex:none"><span class="cm" style="color:var(--tx3);display:block">${cls?'수강료':'최종 참가비'}</span><span class="t2" style="font-size:18px">${won(total)}</span></span><button type="button" class="btn ${done?'sec':''}" style="flex:1" data-a="apply" ${!done&&!l?'disabled':''}>${done?(cls?'예약 취소하기':'신청 취소하기'):l?(cls?'예약하기':'신청하기'):'모집 마감'}</button></div>`;
+  <div class="bottom row" style="gap:12px;padding-top:13px;padding-bottom:34px"><button type="button" class="heartbtn ${liked?'liked':''}" data-a="meetLike" aria-label="찜하기">${i('heart')}</button>${free?'':`<span style="flex:none"><span class="cm" style="color:var(--tx3);display:block">${cls?'수강료':'최종 참가비'}</span><span class="t2" style="font-size:18px">${won(total)}</span></span>`}<button type="button" class="btn ${done?'sec':''}" style="flex:1" data-a="apply" ${!done&&!l?'disabled':''}>${done?(cls?'예약 취소하기':'신청 취소하기'):l?(cls?'예약하기':'신청하기'):'모집 마감'}</button></div>`;
 },
 
 room(){
@@ -586,8 +613,29 @@ room(){
 },
 
 msearch(){
-  return `<div class="top">${STATUS}<div class="subhead" style="grid-template-columns:52px 1fr 20px"><button type="button" class="ib" data-a="back" aria-label="뒤로">${i('chevron-left')}</button><label class="searchbox" style="margin:0;height:44px">${i('search',20)}<input id="sq" data-i="sq" placeholder="모임이나 클래스를 찾아보세요" value="${esc(S.mQs)}" aria-label="모임·클래스 검색" style="user-select:text"></label><span></span></div></div>
+  return `<div class="top">${STATUS}<div class="subhead" style="grid-template-columns:52px 1fr 20px"><button type="button" class="ib" data-a="back" aria-label="뒤로">${i('chevron-left')}</button><label class="searchbox" style="margin:0;height:44px">${i('search',20)}<input id="sq" data-i="sq" placeholder="취미, 모임, 클래스를 찾아보세요" value="${esc(S.mQs)}" aria-label="모임·클래스 검색" style="user-select:text"></label><span></span></div></div>
   <div class="scroll"><div id="sres">${sResults()}</div></div>`;
+},
+
+host(){
+  const f=S.host||(S.host=newHost()),cls=f.kind==='클래스',tip=HOSTTIP[f.cat]||HOSTTIP['스포츠'];
+  const need=[['제목',f.title],['날짜·시간',f.date],['장소',f.place],['비용',f.free||f.fee],['소개',f.intro],['규칙',f.rules],['준비물',f.bring]];
+  const fld=(id,lab,ph,v,area)=>`<div class="fgroup"><label class="flab" for="${id}">${lab}</label>${area?`<textarea class="field" id="${id}" data-i="host" data-k="${id.slice(1)}" placeholder="${ph}" style="user-select:text;min-height:88px">${esc(v)}</textarea>`:`<input class="field" id="${id}" data-i="host" data-k="${id.slice(1)}" value="${esc(v)}" placeholder="${ph}" style="user-select:text">`}</div>`;
+  return `${sub(cls?'클래스 열기':'커뮤니티 열기')}<div class="scroll"><div style="padding:12px 20px 24px;display:flex;flex-direction:column;gap:20px">
+    <div class="fgroup"><span class="flab">무엇을 열까요?</span><div class="seg">${['커뮤니티','클래스'].map(t=>`<button type="button" class="${f.kind===t?'on':''}" data-a="hKind" data-v="${t}">${t}</button>`).join('')}</div><span class="t3" style="margin-top:6px">${cls?'내가 가르치는 수업이에요. 회차와 수강료를 정해요.':'같이 즐기는 모임이에요. 누구나 열 수 있어요.'}</span></div>
+    <div class="fgroup"><span class="flab">카테고리</span><div class="row" style="gap:8px;flex-wrap:wrap">${Object.keys(HOSTTIP).map(c=>`<button type="button" class="chip ${f.cat===c?'on':''}" data-a="hCat" data-v="${c}">${c}</button>`).join('')}</div></div>
+    <div class="aicard" style="margin-top:0"><span class="row cm brandtx">${i('sparkles',16)}이렇게 써 보면 좋아요 · ${esc(f.cat)} ${esc(f.kind)}</span>
+      <div class="row" style="flex-wrap:wrap">${[['title','제목 추천'],['intro','소개 추천'],['rules','규칙 추천'],['bring','준비물 추천']].map(([k,l])=>`<button type="button" class="aichip" data-a="hTip" data-v="${k}">${l}</button>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 12px">${need.map(([a,b])=>`<span class="row cm" style="gap:3px;color:${b?'var(--tx-brand)':'var(--tx3)'}">${i(b?'check':'circle-dot',14)}${a}</span>`).join('')}</div>
+      <span class="t3">참여자 인터뷰에서 날짜·장소·비용·규칙을 먼저 확인했어요. 빠진 항목을 채워 주세요.</span></div>
+    ${fld('hTitle','제목',tip.title[cls?1:0],f.title)}
+    <div class="grid2">${fld('hDate','날짜·시간','2026.12.05 (토) 10:00',f.date)}${fld('hCap','정원','6',f.cap)}</div>
+    ${fld('hPlace','장소','어디서 만나나요?',f.place)}
+    <div class="fgroup"><span class="flab">비용</span><div class="seg">${['무료','유료'].map(t=>`<button type="button" class="${(f.free?'무료':'유료')===t?'on':''}" data-a="hFree" data-v="${t}">${t}</button>`).join('')}</div>${f.free?'<span class="t3" style="margin-top:6px">무료 모임은 상세 화면에 가격이 표시되지 않아요.</span>':`<div style="position:relative;margin-top:8px"><input class="field" id="hFee" data-i="host" data-k="fee" inputmode="numeric" value="${esc(f.fee)}" placeholder="${cls?'수강료':'참가비'}" style="padding-right:36px;user-select:text"><span style="position:absolute;right:14px;top:13px;color:var(--tx3)">원</span></div>`}</div>
+    ${fld('hIntro','소개','어떤 모임인지, 누가 오면 좋은지',f.intro,1)}
+    ${fld('hRules','모임 규칙 (줄마다 하나)','늦으면 미리 알려 주세요',f.rules,1)}
+    ${fld('hBring','준비물','편한 운동화',f.bring)}
+  </div></div><div class="bottom"><button type="button" class="btn" data-a="hSubmit">${cls?'클래스 열기':'커뮤니티 열기'}</button></div>`;
 },
 
 market(){
@@ -614,33 +662,34 @@ sell(){
     <div class="fgroup"><label class="flab" for="fDesc">설명</label><textarea class="field" id="fDesc" data-i="fDesc" placeholder="물건 상태를 적어 주세요" style="user-select:text">${esc(f.desc)}</textarea></div>
     <div class="fgroup"><label class="flab" for="fPlace">거래 장소</label><div style="position:relative"><span style="position:absolute;left:14px;top:14px;color:var(--tx3)">${i('map-pin',20)}</span><input class="field" id="fPlace" data-i="fPlace" value="${esc(f.place)}" style="padding-left:42px;user-select:text"></div></div>
     <div class="fgroup" style="gap:12px"><span class="flab" style="margin-bottom:0">추가 옵션</span><button type="button" class="chk ${f.starter?'on':''}" data-a="fChk" data-v="starter" role="checkbox" aria-checked="${f.starter}"><i>${i('check',16)}</i>입문자 추천</button><button type="button" class="chk ${f.link?'on':''}" data-a="fChk" data-v="link" role="checkbox" aria-checked="${f.link}"><i>${i('check',16)}</i>내 취미 기록 연결</button>
-      ${f.link?`<div class="link"><img src="${IMG.yarn}" alt=""><span style="flex:1;min-width:0"><span class="b2b" style="display:block">처음 완성한 나의 목도리</span><span class="t3">뜨개 · Lv.4</span></span><button type="button" class="ib" data-a="fChk" data-v="link" aria-label="연결 해제">${i('x',18)}</button></div>`:''}</div>
+      ${f.link?`<div class="link"><img src="${IMG.yarn}" alt=""><span style="flex:1;min-width:0"><span class="b2b" style="display:block">처음 완성한 나의 목도리</span><span class="t3">뜨개 · 공예 상위 12%</span></span><button type="button" class="ib" data-a="fChk" data-v="link" aria-label="연결 해제">${i('x',18)}</button></div>`:''}</div>
     <div class="row t3" style="gap:6px;align-items:flex-start">${i('info',14)}<span>대여는 기간과 대여료, 나눔은 받는 조건을 설명에 적어 주세요.</span></div>
   </div></div><div class="bottom"><button type="button" class="btn" data-a="fSubmit">등록하기</button></div>`;
 },
 
 my(){
-  const n=S.recs.length-6,all=S.recBase.all+n;
+  const n=S.recs.length-9,all=S.recBase.all+n;
   const pubAdded=S.recs.filter((r,x)=>x<n&&r.pub).length;
   const counts={'전체':all,'공개':S.recBase.pub+pubAdded,'나만 보기':S.recBase.prv+(n-pubAdded)};
-  const recs=S.recs.filter(r=>S.recChip==='전체'||(S.recChip==='공개'?r.pub:!r.pub));
-  const scount={전체:S.scheds.length,'승인 완료':S.scheds.filter(s=>s.s==='승인 완료').length,'예약 확정':S.scheds.filter(s=>s.s==='예약 확정').length};
+  const hf=S.recHobby==='전체'?null:S.hobbies.find(h=>h.name===S.recHobby);const byH=S.recs.filter(r=>!hf||r.h===hf.id);const recs=byH.filter(r=>S.recChip==='전체'||(S.recChip==='공개'?r.pub:!r.pub));if(hf){counts['전체']=byH.length;counts['공개']=byH.filter(r=>r.pub).length;counts['나만 보기']=byH.filter(r=>!r.pub).length}
+  const scount={전체:S.scheds.length,'예약 완료':S.scheds.filter(s=>s.s==='예약 완료').length,'예약 대기중':S.scheds.filter(s=>s.s==='예약 대기중').length};
   const fs=S.scheds.filter(s=>S.schChip==='전체'||s.s===S.schChip);
   const show=S.schAll?fs:fs.slice(0,1);
   const hs=S.hobAll?S.hobbies:S.hobbies.slice(0,4);
   return `<div class="top">${STATUS}<div class="head"><h2>MY</h2><button type="button" class="ib" data-a="soon" data-v="설정" aria-label="설정">${i('settings')}</button></div></div>
   <div class="scroll"><div style="display:flex;flex-direction:column;gap:16px;padding:4px 0 40px">
-    <div class="card mcardb"><div class="row" style="gap:16px">${av(72)}<span><span class="t2" style="display:block">디깅이</span><span class="t3" style="display:block">취미를 하나씩 쌓아 가는 중</span><span class="t3">팔로워 <b style="color:var(--tx)">240</b> · 팔로잉 <b style="color:var(--tx)">18</b></span></span></div><div class="hr"></div>
+    <div class="card mcardb"><div class="row" style="gap:16px">${av(72)}<span><span class="t2" style="display:block">디깅이</span><span class="t3" style="display:block">취미를 하나씩 쌓아 가는 중</span><span class="t3" style="display:block">팔로워 <b style="color:var(--tx)">240</b> · 팔로잉 <b style="color:var(--tx)">18</b></span>${(()=>{const t=S.hobbies.filter(h=>h.count).sort((a,b)=>a.pct-b.pct)[0];return t?`<span style="display:block;margin-top:6px">${rankBadge(t)}</span>`:''})()}</span></div><div class="hr"></div>
       <div class="stats"><div><b>${S.hobbies.length}</b><span class="t3">취미</span></div><div><b>${all}</b><span class="t3">기록</span></div><div><b>12시간</b><span class="t3">이번 주 디깅</span></div></div></div>
     <div class="card mcardb"><div class="row" style="justify-content:space-between"><span class="row"><span class="t2">다가오는 일정</span><span class="t2 brandtx">${S.scheds.length}</span></span><button type="button" class="row t3" style="gap:2px;font-weight:500" data-a="schAll">${S.schAll?'접기':'전체 보기'}${i('chevron-right',16)}</button></div>
       <div class="row" style="gap:8px;flex-wrap:wrap">${Object.keys(scount).map(c=>`<button type="button" class="chip ${S.schChip===c?'on':''}" data-a="schChip" data-v="${c}">${c} ${scount[c]}</button>`).join('')}</div>
-      <div style="display:flex;flex-direction:column;gap:8px">${show.map(s=>`<div class="sch">${s.icon?`<div class="th"><img src="${IMG[s.icon]}" alt="" style="width:44px;height:44px;object-fit:contain"></div>`:`<img class="th" src="${IMG[s.img]}" alt="">`}<span style="min-width:0;display:flex;flex-direction:column;gap:4px"><span class="row"><span class="badge date">${s.d}</span><span class="b2b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.t)}</span></span><span class="row t3" style="gap:8px"><span class="row" style="gap:3px">${i('clock',13)}${s.time}</span><span class="row" style="gap:3px;min-width:0">${i('map-pin',13)}${esc(s.p)}</span></span><span class="row"><span class="badge" style="background:#fff">${s.st}</span><span class="t3">${s.c}</span></span></span></div>`).join('')}</div></div>
+      <div class="t3" style="margin-top:-6px">예약 대기중 = 호스트 확인이나 현장 결제를 기다리는 중 · 예약 완료 = 참여 확정</div><div style="display:flex;flex-direction:column;gap:8px">${show.map(s=>`<div class="sch">${s.icon?`<div class="th"><img src="${IMG[s.icon]}" alt="" style="width:44px;height:44px;object-fit:contain"></div>`:`<img class="th" src="${IMG[s.img]}" alt="">`}<span style="min-width:0;display:flex;flex-direction:column;gap:4px"><span class="row"><span class="badge date">${s.d}</span><span class="b2b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.t)}</span></span><span class="row t3" style="gap:8px"><span class="row" style="gap:3px">${i('clock',13)}${s.time}</span><span class="row" style="gap:3px;min-width:0">${i('map-pin',13)}${esc(s.p)}</span></span><span class="row"><span class="badge ${s.s==='예약 완료'?'lv':''}" style="${s.s==='예약 완료'?'':'background:#fff'}">${s.s}</span><span class="t3">${esc(s.pay||'')} · ${s.c}</span></span></span></div>`).join('')}</div></div>
     <div class="card mcardb"><div class="row" style="justify-content:space-between"><span class="row"><span class="t2">나의 취미</span><span class="t2 brandtx">${S.hobbies.length}</span></span><button type="button" class="bs" data-a="addHobby">${i('plus',16)}취미 추가</button></div>
-      <div class="grid2">${hs.map(h=>{const c=CAT[h.id]||CAT.etc;return `<button type="button" class="mh" data-a="pickHobby" data-v="${h.id}"><span class="tile" style="width:40px;height:40px;background:${c.bg};color:${c.fg}">${i(h.icon,20)}</span><span style="min-width:0"><span class="b2b" style="display:block">${esc(h.name)}</span><span class="cm"><span class="brandtx">Lv.${h.lv}</span> <span style="color:var(--tx3)">${h.count}번 기록</span></span></span></button>`}).join('')}</div>
+      <div class="grid2">${hs.map(h=>{const c=CAT[h.id]||CAT.etc;return `<button type="button" class="mh" data-a="pickHobby" data-v="${h.id}"><span class="tile" style="width:40px;height:40px;background:${c.bg};color:${c.fg}">${i(h.icon,20)}</span><span style="min-width:0"><span class="b2b" style="display:block">${esc(h.name)}</span><span class="cm" style="display:block;white-space:nowrap"><span class="brandtx">${esc(rank(h))}</span></span><span class="cm" style="color:var(--tx3)">${h.count}번 기록</span></span></button>`}).join('')}</div>
       ${S.hobbies.length>4?`<button type="button" class="linkc" data-a="hobAll">${S.hobAll?'접기':`취미 ${S.hobbies.length}개 모두 보기`}${i('chevron-right',16)}</button>`:''}</div>
     <div class="card mcardb"><div class="row" style="justify-content:space-between"><span class="row"><span class="t2">나의 기록</span><span class="t2 brandtx">${all}</span></span><button type="button" class="bs pri" data-a="prep">${i('settings',16)}취미 설정</button></div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${Object.keys(counts).map(c=>`<button type="button" class="chip ${S.recChip===c?'on':''}" data-a="recChip" data-v="${c}">${c} ${counts[c]}</button>`).join('')}</div>
-      <div class="gr3">${recs.map(r=>r.img?`<div>${thumb(r.img)}</div>`:`<div style="background:${(CAT[r.cat]||CAT.etc).bg};color:${(CAT[r.cat]||CAT.etc).fg}">${i(r.icon)}</div>`).join('')}</div></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="dropdown" data-a="recHobby" style="${hf?'background:var(--inverse);border-color:var(--inverse);color:#fff':''}">${hf?esc(hf.name):'모든 취미'}${i('chevron-down',16)}</button>${Object.keys(counts).map(c=>`<button type="button" class="chip ${S.recChip===c?'on':''}" data-a="recChip" data-v="${c}">${c} ${counts[c]}</button>`).join('')}</div>
+      ${hf?`<div class="row t3" style="gap:6px">${i('trending-up',14)}<span><b class="brandtx">${esc(hf.name)}</b> ${hf.count}번 기록 · ${esc(rank(hf))}</span></div>`:''}
+      <div class="gr3">${recs.length?'':'<div style="grid-column:1/-1;aspect-ratio:auto;padding:20px;background:none;color:var(--tx3)">이 조건의 기록이 아직 없어요.</div>'}${recs.map(r=>r.img?`<div>${thumb(r.img)}</div>`:`<div style="background:${(CAT[r.cat]||CAT.etc).bg};color:${(CAT[r.cat]||CAT.etc).fg}">${i(r.icon)}</div>`).join('')}</div></div>
   </div><div class="tabspace"></div></div>${tabbar('my')}`;
 }
 };
@@ -648,17 +697,19 @@ my(){
 const REPLY=['좋아요! 그때 봬요 🙂','네 확인했어요. 궁금한 거 있으면 더 물어봐 주세요.','감사합니다! 준비물은 상세 페이지에 적어 뒀어요.','오 좋네요 ㅎㅎ'];
 function roomMsgs(r){if(!S.msgs[r.key]){S.msgs[r.key]=r.about?[{t:'안녕하세요! 궁금한 점 편하게 물어봐 주세요.',at:'09:00'}]:r.group?[{who:'방장',t:'다들 반가워요! 공지 확인 부탁드려요.',at:'08:40'},{who:'크루원',t:r.last,at:'09:20'}]:[{t:r.last,at:'10:00'}]}return S.msgs[r.key]}
 function sResults(){const q=S.mQs.trim();const ks=Object.keys(S.meets);
-  if(!q)return `<div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px"><span class="t2">추천 검색어</span><div class="row" style="gap:8px;flex-wrap:wrap">${['러닝','클래스','드로잉','초보 환영','양덕'].map(t=>`<button type="button" class="chip" data-a="sTag" data-v="${t}">${t}</button>`).join('')}</div></div>`;
-  const L=ks.filter(k=>{const m=S.meets[k];return [m.title,m.tags,m.catName,m.cat,m.kind,m.place,m.extra].join(' ').toLowerCase().includes(q.toLowerCase())});
-  if(!L.length)return `<div class="empty">'${esc(q)}'에 맞는 모임이나 클래스가 없어요.</div>`;
-  return `<div class="t3" style="padding:12px 20px 4px">${L.length}개 찾았어요</div>${L.map(k=>{const m=S.meets[k];return `<button type="button" class="srow" data-a="openDetail" data-v="${k}"><span class="sth"><img src="${IMG[m.icon]}" alt=""></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span class="row" style="gap:6px"><span class="badge ${m.kind==='클래스'?'cls':''}">${m.kind}</span><span class="b2b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.title)}</span></span><span class="t3">${esc(m.date)}</span><span class="t3" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.place)}</span></span><span class="t3" style="flex:none">${m.got}/${m.cap}명</span></button>`}).join('')}`}
+  if(!q)return `<div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px"><span class="t2">추천 검색어</span><div class="row" style="gap:8px;flex-wrap:wrap">${['러닝','뜨개','클래스','요리','초보 환영','무료'].map(t=>`<button type="button" class="chip" data-a="sTag" data-v="${t}">${t}</button>`).join('')}</div></div>`;
+  const L=ks.filter(k=>{const m=S.meets[k];return [m.title,m.tags,m.catName,m.cat,m.kind,m.place,m.extra,feeTotal(m)?'':'무료'].join(' ').toLowerCase().includes(q.toLowerCase())});
+  const P=S.posts.filter(p=>[p.title,p.body,p.tags,p.catName].join(' ').includes(q));
+  const PH=P.length?`<div class="t2" style="padding:20px 20px 4px">취미 기록 ${P.length}개</div>${P.map(p=>`<div class="srow"><span class="sth" style="overflow:hidden">${p.img?thumb(p.img).replace('<img','<img style="width:64px;height:64px;object-fit:cover"'):''}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span class="row" style="gap:6px">${catBadge(p.cat,p.catName)}<span class="b2b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</span></span><span class="t3">${esc(p.who)} · ${esc(p.where)}</span></span></div>`).join('')}`:'';
+  if(!L.length&&!P.length)return `<div class="empty">'${esc(q)}'에 맞는 모임이나 클래스가 없어요.</div>`;
+  return PH&&!L.length?PH:`<div class="t2" style="padding:16px 20px 4px">모임·클래스 ${L.length}개</div>${L.map(k=>{const m=S.meets[k];return `<button type="button" class="srow" data-a="openDetail" data-v="${k}"><span class="sth"><img src="${IMG[m.icon]}" alt=""></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span class="row" style="gap:6px"><span class="badge ${m.kind==='클래스'?'cls':''}">${m.kind}</span><span class="b2b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.title)}</span></span><span class="t3">${esc(m.date)}</span><span class="t3" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.place)}</span></span><span class="t3" style="flex:none">${m.got}/${m.cap}명</span></button>`}).join('')}${PH}`}
 function post(p){
   const liked=S.liked[p.id],marked=S.marked[p.id],s=p.strip;
   return `<article class="card post">
     <${p.me?'button type="button" data-a="tab" data-v="my"':'div'} class="author">${av(40)}<span style="flex:1;min-width:0"><span class="b2b" style="display:block">${esc(p.who)}</span><span class="t3">${esc(p.where)}</span></span>${catBadge(p.cat,p.catName)}</${p.me?'button':'div'}>
     ${p.img?`<div class="ph" style="height:240px">${thumb(p.img)}${p.n>1?`<div class="dots">${Array(p.n).fill('<i></i>').join('')}</div>`:''}</div>`:''}
     <div style="display:flex;flex-direction:column;gap:2px"><span class="t2">${esc(p.title)}</span><span style="color:var(--tx2);white-space:pre-line">${esc(p.body)}</span><span class="tags" style="margin-top:2px">${esc(p.tags)}</span></div>
-    ${s?`<div class="strip"><span class="row">${i('timer',14)}이번 작업 <b style="color:var(--tx)">${s.t}</b><span style="margin-left:auto;color:var(--tx-brand);font-weight:700">${s.lv}</span></span><span class="row">${s.total}<span class="bar"><i style="width:${s.p}%"></i></span>${s.next}</span></div>`:''}
+    ${s?`<div class="strip"><span class="row">${i('timer',14)}이번 작업 <b style="color:var(--tx)">${s.t}</b><span class="rank" style="margin-left:auto">${i('trending-up',14)}${esc(s.rank)}</span></span><span>${esc(s.month)}</span></div>`:''}
     ${p.link?`<button type="button" class="link" data-a="postLink" data-v="${p.id}"><img src="${IMG[p.link.img]}" alt=""><span style="flex:1;min-width:0"><span class="b2b" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.link.a)}</span><span class="t3">${esc(p.link.b)}</span></span>${i('chevron-right',18)}</button>`:''}
     <div class="acts"><button type="button" class="${liked?'liked':''}" data-a="like" data-v="${p.id}" aria-pressed="${!!liked}" aria-label="좋아요">${i('heart',20)}${p.likes+(liked?1:0)}</button><button type="button" data-a="soon" data-v="댓글" aria-label="댓글">${i('message-circle',20)}${p.cm}</button><button type="button" class="${marked?'marked':''}" style="margin-left:auto" data-a="mark" data-v="${p.id}" aria-pressed="${!!marked}" aria-label="저장">${i('bookmark',20)}</button></div>
   </article>`;
@@ -682,7 +733,15 @@ function newDraft(id,fromTimer){
   if(fromTimer!=null)base.dur=mins(fromTimer);
   return base;
 }
-function sampleSaved(){return {hobby:'run',hobbyName:'러닝',title:'오러완',date:'2026.10.05 (월)',place:'영일대',dist:'3.2km',dur:'28분',caption:'날씨가 좋아서 가볍게 3km 달렸다.\n영일대 러닝 추천!',tags:'#러닝  #영일대',photo:'runbeach',from:12}}
+function sampleSaved(){return {hobby:'run',hobbyName:'러닝',title:'오러완',date:'2026.10.05 (월)',place:'영일대',dist:'3.2km',dur:'28분',caption:'날씨가 좋아서 가볍게 3km 달렸다.\n영일대 러닝 추천!',tags:'#러닝  #영일대',photo:'runbeach',from:12,vis:'전체 공개',shared:true}}
+const HOSTTIP={
+  '스포츠':{title:['퇴근 후 가볍게 5km 같이 뛰어요','처음 배우는 러닝 자세 클래스'],intro:'처음 오셔도 괜찮아요. 서로 속도를 맞춰 천천히 달리고, 끝나면 스트레칭하고 헤어져요.',rules:'시작 10분 전까지 모여요\n늦으면 채팅으로 미리 알려 주세요\n다치지 않게 무리하지 않아요',bring:'러닝화, 물'},
+  '미술':{title:['같이 그리는 주말 드로잉','오일파스텔 원데이 클래스'],intro:'잘 그리지 않아도 괜찮아요. 각자 그리고 싶은 걸 그리고 마지막에 서로 보여 줘요.',rules:'재료는 함께 아껴 써요\n다른 사람 그림을 평가하지 않아요\n자리 정리는 같이 해요',bring:'스케치북, 연필'},
+  '요리':{title:['같이 만들고 나눠 먹는 베이킹','원데이 쿠키 클래스'],intro:'재료는 미리 준비해 둬요. 만들고 나서 같이 맛보고 남은 건 포장해 가요.',rules:'알레르기가 있으면 미리 알려 주세요\n3일 전까지 취소하면 재료비를 돌려드려요\n위생 장갑을 꼭 껴요',bring:'앞치마'},
+  '음악':{title:['처음 합주 같이 해요','기타 코드 입문 클래스'],intro:'쉬운 곡 하나를 정해서 끝까지 맞춰 봐요. 악기를 막 시작했어도 괜찮아요.',rules:'합주실 대관비는 n분의 1로 나눠요\n연습곡은 미리 들어 와요\n지각하면 미리 알려 주세요',bring:'본인 악기'},
+  '공예':{title:['수다 떨며 뜨는 뜨개 모임','첫 목도리 뜨개 클래스'],intro:'각자 하던 작품을 가져와 같이 떠요. 막히는 부분은 서로 알려 줘요.',rules:'실과 바늘은 각자 챙겨요\n사진은 허락받고 찍어요\n자리 정리는 같이 해요',bring:'실, 바늘'}};
+function newHost(){return {kind:'커뮤니티',cat:'스포츠',title:'',date:'',place:'',cap:'6',free:true,fee:'',intro:'',rules:'',bring:''}}
+function syncHost(){const f=S.host;if(!f)return;document.querySelectorAll('[data-i="host"]').forEach(n=>f[n.dataset.k.toLowerCase()]=n.value)}
 function newForm(){return {type:'판매',title:'입문용 뜨개 키트',hobby:'뜨개',cond:'새 상품',price:'12,000',desc:'바늘 2개와 실 3개, 도안이 들어 있어요.',place:'한동대 정문 근처',starter:true,link:true,photo:'yarn',err:false}}
 
 /* ---------- 내비게이션 ---------- */
@@ -691,7 +750,7 @@ let cur=null,curEl=null,stack=[],busy=false;
 const ROOTS=['home','chat','record','map','my'];
 function screenEl(name){const d=document.createElement('section');d.className='screen'+(name==='splash'?' splash':'');d.dataset.s=name;d.innerHTML=SCREENS[name]();return d}
 function afterPaint(name,el){
-  if(name==='map'){fitMap(el);dragMap(el)}
+  if(name==='map'){fitMap(el);dragMap(el);dragSheet(el)}
   if(name==='room'){const sc=el.querySelector('#roomSc');if(sc)sc.scrollTop=sc.scrollHeight}
 }
 // 지도: 화면보다 조금 크게(여백) 그려서 손가락으로 끌어 볼 수 있게
@@ -704,6 +763,10 @@ function dragMap(el){const wrap=el.querySelector('.mapwrap'),inn=el.querySelecto
   wrap.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<6)return;if(!moved){moved=true;try{wrap.setPointerCapture(e.pointerId)}catch(_){}inn.style.transition='none';wrap.classList.add('dragging')}const s=parseFloat(getComputedStyle(document.getElementById('pwrap')).transform.split(',')[3])||1;S.mapOff.x=st.ox+dx/s;S.mapOff.y=st.oy+dy/s;fitMap(el)});
   const end=()=>{st=null;wrap.classList.remove('dragging')};wrap.addEventListener('pointerup',end);wrap.addEventListener('pointercancel',end);
   wrap.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
+function dragSheet(el){const g=el.querySelector('.mgrab'),sh=el.querySelector('#msheet');if(!g)return;let y0=null;
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;S.mapDragged=false;try{g.setPointerCapture(e.pointerId)}catch(_){}});
+  g.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>8){S.mapDragged=true;sh.style.transition='none';sh.style.transform=`translateY(${S.mapOpen?Math.max(0,dy):Math.min(0,dy)}px)`}});
+  g.addEventListener('pointerup',e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;sh.style.transition='';sh.style.transform='';if(S.mapDragged){if((!S.mapOpen&&dy<-40)||(S.mapOpen&&dy>40)){S.mapOpen=!S.mapOpen;sh.classList.toggle('open',S.mapOpen);setTimeout(paint,320)}setTimeout(()=>{S.mapDragged=false},50)}})}
 function show(name,tr='fade'){
   closeOverlay();
   const old=curEl,el=screenEl(name);
@@ -715,7 +778,7 @@ function show(name,tr='fade'){
   setTimeout(()=>{old.remove();if(map[0])el.classList.remove(map[0])},dur);
 }
 function go(name,tr='push'){if(name===cur)return;if(cur&&cur!=='splash')stack.push(cur);show(name,tr)}
-function back(tr){const prev=stack.pop()||'home';const was=cur;show(prev,tr||(was==='sell'?'down':'back'))}
+function back(tr){const prev=stack.pop()||'home';const was=cur;show(prev,tr||(was==='sell'||was==='host'?'down':'back'))}
 function tabTo(name){stack=[];show(name,'fade')}
 function paint(){const sc=curEl.querySelector('.scroll'),top=sc?sc.scrollTop:0;const chipsL=[...curEl.querySelectorAll('.chips')].map(c=>c.scrollLeft);curEl.innerHTML=SCREENS[cur]();const n=curEl.querySelector('.scroll');if(n)n.scrollTop=top;[...curEl.querySelectorAll('.chips')].forEach((c,x)=>c.scrollLeft=chipsL[x]||0);afterPaint(cur,curEl)}
 let tT;function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('show'),1800)}
@@ -726,6 +789,12 @@ function sheet(html){overlay.innerHTML=`<div class="scrim" data-a="closeSheet"><
 let sheetPick=null;
 function pickSheet(title,opts,sel,cb){sheetPick=cb;sheet(`<h3>${esc(title)}</h3>${opts.map(o=>`<button type="button" class="so ${o===sel?'on':''}" data-a="sheetPick" data-v="${esc(o)}">${esc(o)}${o===sel?i('check',20):''}</button>`).join('')}`)}
 function inputSheet(title,val,ph,cb){sheetPick=cb;sheet(`<h3>${esc(title)}</h3><input class="field" id="sheetIn" value="${esc(val)}" placeholder="${esc(ph||'')}" style="user-select:text"><button type="button" class="btn l" style="margin-top:8px" data-a="sheetSave">저장하기</button>`);const n=document.getElementById('sheetIn');n&&n.focus()}
+function applySheet(){const m=S.meets[S.cur],cls=m.kind==='클래스',total=feeTotal(m),when=cls?'2026.'+m.sessions[S.sess[S.cur]||0]:m.dateFull,a=S.ap;
+  sheet(`<h3>${cls?'예약 내용을 확인해 주세요':'신청 내용을 확인해 주세요'}</h3><div class="t3" style="margin-top:-4px">아직 확정 전이에요. 아래 버튼을 눌러야 확정돼요.</div>
+    <div><div class="cfrow"><span>${cls?'클래스':'모임'}</span><span>${esc(m.title)}</span></div><div class="cfrow"><span>날짜</span><span>${esc(when)}</span></div><div class="cfrow"><span>장소</span><span>${esc(m.pm)}</span></div><div class="cfrow"><span>총비용</span><span>${total?`<b class="brandtx">${won(total)}</b>`:'무료'}</span></div></div>
+    ${total?`<div style="display:flex;flex-direction:column;gap:6px"><span class="b2b">결제 방법</span><div class="seg">${['앱에서 결제','현장에서 결제'].map(t=>`<button type="button" class="${a.pay===t?'on':''}" data-a="apPay" data-v="${t}">${t}</button>`).join('')}</div><span class="t3">${a.pay==='앱에서 결제'?'지금 결제하면 바로 예약 완료돼요.':'신청 후 예약 대기중이 되고, 현장에서 내면 예약 완료돼요.'}</span></div>`:''}
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="b2b">${cls?'클래스':'모임'} 규칙</span><ul class="rules">${rulesOf(m).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="chk ${a.agree?'on':''}" data-a="apAgree" role="checkbox" aria-checked="${a.agree}"><i>${i('check',16)}</i>규칙을 확인했어요</button></div>
+    <button type="button" class="btn l" data-a="apOk" ${a.agree?'':'style="opacity:.45"'}>${total&&a.pay==='앱에서 결제'?won(total)+' 결제하고 확정하기':cls?'최종 예약하기':'최종 신청하기'}</button><button type="button" class="txtbtn" data-a="closeSheet">닫기</button>`)}
 function confirmSheet(title,body,label,cb){sheetPick=cb;sheet(`<h3>${esc(title)}</h3><div style="color:var(--tx2);margin-bottom:8px;white-space:pre-line">${esc(body)}</div><button type="button" class="btn l" data-a="sheetOk">${esc(label)}</button><button type="button" class="txtbtn" data-a="closeSheet">닫기</button>`)}
 
 /* ---------- 타이머 ---------- */
@@ -752,8 +821,8 @@ const A={
   openChat(v){const c=S.chats[+v];c.u=0;c.s='읽음';S.room={n:c.n,b:c.b,key:'c'+v,last:c.m};go('room')},
   openOpen(v){const c=S.open[+v];S.room={n:c.n,p:c.p,key:'o'+v,last:c.m,group:true};go('room')},
   send(){const n=document.getElementById('roomIn');const t=(n&&n.value||'').trim();if(!t)return;const r=S.room,L=roomMsgs(r);L.push({me:true,t,at:clock()});const c=S.chats.find(x=>x.n===r.n);if(c){c.m=t;c.t=clock();c.s='전송됨'}paint();const el=document.getElementById('roomIn');el&&el.focus();clearTimeout(S.replyT);S.replyT=setTimeout(()=>{if(cur!=='room'||S.room!==r)return;L.push({t:REPLY[L.length%REPLY.length],at:clock(),who:r.group?'크루원':''});paint()},1400)},
-  sort(){const o=['기본 순','기록 많은 순','레벨 높은 순'];pickSheet('정렬',o,S.sort,x=>{S.sort=x;paint()})},
-  addHobby(){inputSheet('어떤 취미를 추가할까요?','','예: 클라이밍',x=>{const n=x.trim();if(!n)return;const id='h'+Date.now();S.hobbies.push({id,name:n,lv:1,count:0,icon:'sparkles'});toast(`${n}을(를) 내 취미에 추가했어요`);if(cur!=='record'&&cur!=='my'&&cur!=='home')return;paint()})},
+  sort(){const o=['기본 순','기록 많은 순','상위 % 높은 순'];pickSheet('정렬',o,S.sort,x=>{S.sort=x;paint()})},
+  addHobby(){inputSheet('어떤 취미를 추가할까요?','','예: 클라이밍',x=>{const n=x.trim();if(!n)return;const id='h'+Date.now();S.hobbies.push({id,name:n,grp:'기타',pct:50,count:0,icon:'sparkles'});toast(`${n}을(를) 내 취미에 추가했어요`);if(cur!=='record'&&cur!=='my'&&cur!=='home')return;paint()})},
   hobbyMenu(v){const h=S.hobbies.find(x=>x.id===v);pickSheet(h.name,['이 취미 기록하기','내 취미에서 빼기'],null,x=>{if(x==='이 취미 기록하기'){A.pickHobby(v)}else{S.hobbies=S.hobbies.filter(y=>y.id!==v);toast(`${h.name}을(를) 뺐어요`);paint()}})},
   pickHobby(v){S.hobby=v;S.draft=newDraft(v);go('write')},
   writeNow(){S.draft=newDraft(S.hobby);go('write')},
@@ -776,27 +845,44 @@ const A={
   vis(v){S.draft.vis=v;if(v==='나만 보기')S.draft.share=false;paint()},
   tgl(k){const d=S.draft;d[k]=!d[k];if(k==='archive'&&d.archive)d.share=false;if(k==='share'&&d.share){d.archive=false;if(d.vis==='나만 보기')d.vis='전체 공개'}paint()},
   finish(){const d=S.draft,h=S.hobbies.find(x=>x.id===d.hobby)||hob();const title=d.title.trim()||`오늘의 ${h.name}`;const shortPlace=(d.place||'').split(' ')[0];
-    S.saved={hobby:d.hobby,hobbyName:h.name,title,date:d.date,place:d.hobby==='run'&&d.place==='영일대 해수욕장'?'영일대':d.place,dist:d.hobby==='run'?d.dist:'',dur:d.dur==='입력해 주세요'?'시간 미입력':d.dur,caption:d.caption,tags:`#${h.name.replace(/\s/g,'')}${shortPlace?'  #'+(shortPlace==='영일대'||d.place==='영일대 해수욕장'?'영일대':shortPlace):''}`,photo:d.hero||d.photos[0]||null,from:h.count};
-    h.count++;S.recs.unshift(d.photos[0]?{img:d.photos[0],pub:d.vis!=='나만 보기'}:{icon:h.icon,cat:h.id,pub:d.vis!=='나만 보기'});
-    if(d.share&&d.vis!=='나만 보기'){S.posts.unshift({id:'p'+Date.now(),who:'디깅이',me:true,where:(d.place?d.place+' · ':'')+'방금 전',cat:h.id,catName:h.name,img:d.photos[0]||null,n:d.photos.length,title,body:d.caption,tags:S.saved.tags,strip:{t:S.saved.dur,lv:'Lv.'+h.lv,total:'기록 '+h.count+'번',next:'이번 기록 추가',p:30},likes:0,cm:0,following:false})}
+    S.saved={hobby:d.hobby,hobbyName:h.name,title,date:d.date,place:d.hobby==='run'&&d.place==='영일대 해수욕장'?'영일대':d.place,dist:d.hobby==='run'?d.dist:'',dur:d.dur==='입력해 주세요'?'시간 미입력':d.dur,caption:d.caption,tags:`#${h.name.replace(/\s/g,'')}${shortPlace?'  #'+(shortPlace==='영일대'||d.place==='영일대 해수욕장'?'영일대':shortPlace):''}`,photo:d.hero||d.photos[0]||null,from:h.count,vis:d.vis,shared:!!(d.share&&d.vis!=='나만 보기'),rankFrom:rank(h)};
+    h.count++;if(h.pct>1)h.pct=Math.max(1,h.pct-1);S.saved.rankTo=rank(h);S.recs.unshift(d.photos[0]?{img:d.photos[0],h:h.id,pub:d.vis!=='나만 보기'}:{icon:h.icon,cat:h.id,h:h.id,pub:d.vis!=='나만 보기'});
+    if(d.share&&d.vis!=='나만 보기'){S.posts.unshift({id:'p'+Date.now(),who:'디깅이',me:true,where:(d.place?d.place+' · ':'')+'방금 전',cat:h.id,catName:h.name,img:d.photos[0]||null,n:d.photos.length,title,body:d.caption,tags:S.saved.tags,strip:{t:S.saved.dur,rank:rank(h),month:`${h.name} 기록 ${h.count}번째`},likes:0,cm:0,following:false})}
     S.draft=null;stack=[];show('saved','fade')},
   savedClose(){stack=[];show('home','fade')},
-  mapChip(v){S.mapChip=v;const vis=Object.keys(S.pins).filter(k=>v==='전체'||S.meets[k].kind===v);if(!vis.includes(S.sel))S.sel=vis[0];paint()},
+  mapChip(v){S.mapChip=v;S.mapCat='전체';const vis=Object.keys(S.pins).filter(k=>v==='전체'||S.meets[k].kind===v);if(!vis.includes(S.sel))S.sel=vis[0];paint()},
+  mapCat(v){S.mapCat=v;const vis=Object.keys(S.pins).filter(k=>(S.mapChip==='전체'||S.meets[k].kind===S.mapChip)&&(v==='전체'||S.meets[k].cat===v));if(!vis.includes(S.sel)&&vis.length)S.sel=vis[0];paint()},
+  mapToggle(){if(S.mapDragged){S.mapDragged=false;return}S.mapOpen=!S.mapOpen;const m=document.getElementById('msheet');if(m)m.classList.toggle('open',S.mapOpen);setTimeout(paint,320)},
   setLoc(){pickSheet('내 위치 설정',['현재 위치로 설정','포항시 북구 양덕동','포항시 북구 장성동','포항시 북구 흥해읍 (한동대)'],S.loc,x=>{if(x==='현재 위치로 설정'){S.loc='포항시 북구 양덕동';toast('현재 위치로 설정했어요: 양덕동')}else{S.loc=x;toast(x.split(' ').slice(-1)[0]+' 근처 모임을 보여 줘요')}paint()})},
   sTag(v){S.mQs=v;paint()},
   pickSess(v){S.sess[S.cur]=+v;paint()},
-  pin(v){S.sel=v;paint()},
+  pin(v){S.sel=v;S.mapOpen=false;paint()},
   locate(){const m=document.getElementById('me');m.classList.remove('ping');void m.offsetWidth;m.classList.add('ping');toast('내 위치를 찾았어요: 양덕동')},
   openDetail(v){S.cur=v;go('detail')},
   toMap(){S.sel=S.cur;S.mapChip='전체';S.mapOff=null;stack=[];show('map','fade')},
   share(){toast('공유 기능은 이 프로토타입에 없어요')},
   meetLike(){S.meetLiked[S.cur]=!S.meetLiked[S.cur];paint()},
   ask(){const m=S.meets[S.cur];S.room={n:m.host,b:m.kind==='class'?'강사':'호스트',key:'h'+S.cur,last:'',about:m.title};go('room')},
-  apply(){const m=S.meets[S.cur],k=S.cur,total=m.fee[0]+m.fee[1]+m.fee[2];
-    if(S.applied[k]){confirmSheet('신청을 취소할까요?',m.title,'신청 취소하기',()=>{S.applied[k]=false;m.got--;S.scheds=S.scheds.filter(s=>s.key!==k);toast('신청을 취소했어요');paint()});return}
+  apply(){const m=S.meets[S.cur],k=S.cur;
+    if(S.applied[k]){confirmSheet(m.kind==='클래스'?'예약을 취소할까요?':'신청을 취소할까요?',m.title,m.kind==='클래스'?'예약 취소하기':'신청 취소하기',()=>{S.applied[k]=false;m.got--;S.scheds=S.scheds.filter(s=>s.key!==k);toast('취소했어요');paint()});return}
     if(!left(m))return;
-    const cls=m.kind==='클래스',when=cls?m.sessions[S.sess[k]||0]:m.dateFull;
-    confirmSheet(cls?'이 클래스를 예약할까요?':'이 모임에 신청할까요?',`${when} · ${m.pm}\n${cls?'수강료':'참가비'} ${won(total)}`,cls?'예약하기':'신청하기',()=>{S.applied[k]=true;m.got++;S.scheds.unshift({key:k,s:'승인 완료',d:'신청',t:m.title,time:when.split(' ').pop(),p:m.pm,st:cls?'예약 완료':'신청 완료',c:`${m.got}/${m.cap}명`,icon:m.icon});toast(cls?'예약했어요. MY 일정에 추가했어요.':'신청을 마쳤어요. MY 일정에 추가했어요.');paint()})},
+    S.ap={pay:'앱에서 결제',agree:false};applySheet()},
+  apPay(v){S.ap.pay=v;applySheet()},apAgree(){S.ap.agree=!S.ap.agree;applySheet()},
+  apOk(){const m=S.meets[S.cur],k=S.cur,cls=m.kind==='클래스',total=feeTotal(m),when=cls?'2026.'+m.sessions[S.sess[k]||0]:m.dateFull;if(!S.ap.agree){toast('모임 규칙을 확인해 주세요');return}
+    const onsite=total&&S.ap.pay==='현장에서 결제',st=onsite?'예약 대기중':'예약 완료',pay=!total?'무료':onsite?'현장 결제 '+won(total):'결제 완료 '+won(total);
+    closeOverlay();S.applied[k]=st;m.got++;S.scheds.unshift({key:k,s:st,d:'D-'+Math.max(1,Math.round((new Date(when.slice(0,10).replace(/\./g,'-'))-new Date('2026-11-05'))/864e5)),t:m.title,time:when.split(' ').pop(),p:m.pm,pay,c:`${m.got}/${m.cap}명`,icon:m.icon,date:when});
+    sheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px"><span style="width:52px;height:52px;border-radius:50%;background:${onsite?'var(--subtle)':'var(--brand)'};color:${onsite?'var(--tx2)':'#fff'};display:grid;place-items:center">${i(onsite?'hourglass':'check',26)}</span><h3 style="margin:0">${st}</h3><div class="t3" style="text-align:center">${onsite?`현장에서 ${won(total)}을 내면 호스트가 확인하고 예약 완료로 바뀌어요.`:!total?'무료 모임이라 결제 없이 바로 확정됐어요.':`${won(total)} 결제가 끝나 예약이 확정됐어요.`}</div></div>
+      <div><div class="cfrow"><span>날짜</span><span>${esc(when)}</span></div><div class="cfrow"><span>장소</span><span>${esc(m.pm)}</span></div><div class="cfrow"><span>결제</span><span>${esc(pay)}</span></div></div>
+      <button type="button" class="btn l" data-a="toMy">MY 일정에서 보기</button><button type="button" class="txtbtn" data-a="closeSheet">닫기</button>`);paint()},
+  hostNew(){S.host=newHost();go('host','up')},
+  hKind(v){syncHost();S.host.kind=v;paint()},hCat(v){syncHost();S.host.cat=v;paint()},hFree(v){syncHost();S.host.free=v==='무료';paint()},
+  hTip(k){syncHost();const f=S.host,t=HOSTTIP[f.cat];f[k]=k==='title'?t.title[f.kind==='클래스'?1:0]:t[k].replace(/\\n/g,'\n');toast('추천 문구를 넣었어요. 고쳐서 써도 돼요');paint()},
+  hSubmit(){syncHost();const f=S.host,miss=[['제목',f.title],['날짜·시간',f.date],['장소',f.place]].filter(x=>!x[1].trim()).map(x=>x[0]);if(miss.length){toast(miss.join(', ')+'을(를) 입력해 주세요');return}
+    const fee=f.free?0:parseInt(String(f.fee).replace(/[^0-9]/g,''))||0,k='u'+Date.now(),cls=f.kind==='클래스',cap=parseInt(f.cap)||6;
+    const ic={'스포츠':'i_run','미술':'i_art','요리':'i_cook','음악':'i_music','공예':'i_art'}[f.cat];
+    S.meets[k]={kind:f.kind,cat:f.cat,icon:ic,cn:'etc',catName:f.cat,title:f.title.trim(),tags:'#'+f.cat+'  #새 모임',date:f.date,place:f.place,cap,got:1,dateFull:f.date,dateSub:'내가 연 '+(cls?'클래스':'모임'),pm:f.place,ps:'호스트가 입력한 장소',fee:[cls?0:fee,cls?fee:0,0],hero:'',extra:'초보 환영',host:'디깅이',hostLv:'내가 연 모임',hostMsg:'반가워요!',intro:['이런 모임이에요',f.intro||'소개가 아직 없어요.'],give:'-',bring:f.bring||'-',reviews:[['-','아직 후기가 없어요']],rules:f.rules.trim()?f.rules.split('\n').map(x=>x.trim()).filter(Boolean):null,...(cls?{sessions:[f.date.replace(/^\d{4}\./,'')],curri:[['1회차',f.intro||'수업 내용']]}:{})};
+    S.pins[k]=[120+Math.round(Math.random()*120),250+Math.round(Math.random()*60)];S.sel=k;S.mapChip='전체';S.mapCat='전체';S.mapOpen=false;S.host=null;stack=[];show('map','down');toast((cls?'클래스':'커뮤니티')+'를 열었어요. 지도에 표시했어요')},
+  toMy(){S.schChip='전체';S.schAll=true;tabTo('my')},
   mTab(v){S.mTab=v;if(v==='내 취미'&&S.mChip==='스포츠')S.mChip='전체';paint()},mChip(v){S.mChip=v;paint()},mSeg(v){S.mSeg=v;paint()},
   hideDone(){S.hideDone=!S.hideDone;toast(S.hideDone?'거래가 끝난 물건을 숨겼어요':'거래가 끝난 물건도 보여요');paint()},
   mSort(v){if(v==='가격')pickSheet('가격',['기본 순','가격 낮은 순','가격 높은 순'],S.mSort,x=>{S.mSort=x==='기본 순'?null:x;paint()});else pickSheet('거리',['기본 순','거리 가까운 순'],S.mSort,x=>{S.mSort=x==='기본 순'?null:x;paint()})},
@@ -809,6 +895,8 @@ const A={
     S.products.unshift({id:'m'+Date.now(),title:f.title.trim(),type:f.type,cond:f.cond,hobby:f.hobby,mine:true,price:pr,price_n:f.type==='나눔'?0:n,place:f.place||'한동대 근처',km:.1,img:f.photo,starter:f.starter});
     S.mTab='내 취미';S.mChip='전체';S.mSeg='전체';S.mQ='';S.form=null;stack=[];show('market','down');toast('장터에 올렸어요')},
   schChip(v){S.schChip=v;paint()},schAll(){S.schAll=!S.schAll;paint()},hobAll(){S.hobAll=!S.hobAll;paint()},recChip(v){S.recChip=v;paint()},
+  recHobby(){pickSheet('어떤 취미 기록을 볼까요?',['전체',...S.hobbies.map(h=>h.name)],S.recHobby,x=>{S.recHobby=x;paint()})},
+  rankInfo(v){const h=S.hobbies.find(x=>x.id===v);sheet(`<h3>${esc(rank(h))}</h3><div style="color:var(--tx2)">최근 30일 동안 <b>${esc(h.grp)}</b> 카테고리 사람들 중에서 ${esc(h.name)}을(를) 얼마나 자주 기록했는지로 순위를 매겨요. 자주 기록할수록 %가 작아져요.</div><div class="t3">실력이 아니라 꾸준함을 보여 주는 숫자예요.</div><button type="button" class="btn l" data-a="closeSheet">확인</button>`)},
   closeSheet(){closeOverlay()},
   sheetPick(v){const cb=sheetPick;closeOverlay();cb&&cb(v)},
   sheetSave(){const n=document.getElementById('sheetIn'),cb=sheetPick;const v=n?n.value:'';closeOverlay();cb&&cb(v)},
@@ -828,7 +916,7 @@ phone.addEventListener('change',e=>{const t=e.target,k=t.dataset.i;if(k!=='photo
 phone.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sheetIn'){e.preventDefault();A.sheetSave()}if(e.key==='Enter'&&e.target.id==='roomIn'&&!e.isComposing){e.preventDefault();A.send()}if(e.key==='Escape')closeOverlay()});
 
 /* ---------- 왼쪽 화면 목록 ---------- */
-const GROUPS=[['시작',[['splash','00','스플래시']]],['홈 · 채팅',[['home','01','홈'],['chat','02','채팅']]],['채팅방',[['room','02-1','채팅방']]],['기록',[['record','03','기록'],['write','05','오늘의 기록'],['saved','06','저장 완료']]],['커뮤니티',[['map','07','지도'],['detail','08','모임 상세'],['cdetail','08-1','클래스 상세'],['msearch','08-2','검색']]],['MY',[['my','11','MY']]]];
+const GROUPS=[['시작',[['splash','00','스플래시']]],['홈 · 채팅',[['home','01','홈'],['chat','02','채팅']]],['채팅방',[['room','02-1','채팅방']]],['기록',[['record','03','기록'],['write','05','오늘의 기록'],['saved','06','저장 완료']]],['커뮤니티',[['map','07','지도'],['detail','08','모임 상세'],['cdetail','08-1','클래스 상세'],['msearch','08-2','검색'],['host','08-3','모임 열기']]],['MY',[['my','11','MY']]]];
 document.getElementById('gnav').innerHTML=GROUPS.map(([g,l])=>`<div class="ggroup"><b>${g}</b>${l.map(([k,n,t])=>`<button type="button" class="gitem" data-g="${k}"><small>${n}</small>${t}</button>`).join('')}</div>`).join('');
 function markNav(){document.querySelectorAll('.gitem').forEach(b=>{const on=b.dataset.g===cur&&!(cur==='detail'&&S.meets[S.cur].kind==='클래스')||(b.dataset.g==='cdetail'&&cur==='detail'&&S.meets[S.cur].kind==='클래스');b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});try{if(location.hash.slice(1)!==cur)history.replaceState(null,'','#'+cur)}catch(_){}}
 function jump(k){
@@ -838,7 +926,8 @@ function jump(k){
   if(k==='write'&&!S.draft)S.draft=newDraft(S.hobby);
   if(k==='saved'&&!S.saved)S.saved=sampleSaved();
   if(k==='sell'&&!S.form)S.form=newForm();
-  stack=ROOTS.includes(k)||k==='splash'?[]:[{start:'record',setup:'start',timer:'setup',write:'record',detail:'map',room:'chat',msearch:'map'}[k]||'home'];
+  if(k==='host'&&!S.host)S.host=newHost();
+  stack=ROOTS.includes(k)||k==='splash'?[]:[{start:'record',setup:'start',timer:'setup',write:'record',detail:'map',room:'chat',msearch:'map',host:'map'}[k]||'home'];
   if(k==='splash'){runSplash();return}
   show(k,'fade');
 }
